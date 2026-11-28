@@ -111,7 +111,26 @@ h1{width:100%;text-align:center;font-size:clamp(1.9rem,5vw,2.7rem);letter-spacin
 .seg button.on{background:var(--accent);color:var(--bg)}
 .row{display:flex;justify-content:space-between;align-items:center;margin:14px 0;font-weight:600}
 .row input{width:20px;height:20px;accent-color:var(--accent)}
-#gameWrap.puz .stats>div:nth-child(3),#gameWrap.puz #addBtn{display:none}
+#gameWrap.puz .stats>div:nth-child(3),#gameWrap.puz #addBtn,#gameWrap.puz #hintBtn{display:none}
+.back{left:14px;right:auto}
+.back{color:var(--ink)}
+:root[data-theme="dark"] .back{color:#fff}
+html,body{height:100%;overflow:hidden}
+body{min-height:0}
+.menu{min-height:0;height:100%}
+#gameWrap:not([hidden]){display:flex;flex-direction:column;height:100%;width:100%;max-width:none;padding:10px 14px}
+#gameWrap header{gap:4px;margin-bottom:4px}
+#gameWrap h1{font-size:clamp(1.4rem,4.5vh,2.2rem)}
+#gameWrap .stats>div{padding:3px 12px}
+#gameWrap #msg{margin:0 0 6px;min-height:1.3em}
+#gameWrap #board{flex:1 1 0;min-height:0;grid-template-columns:repeat(var(--cols,4),var(--cw,160px));justify-content:center;align-content:center}
+#gameWrap .controls{margin-top:8px;gap:8px}
+#gameWrap button.btn{padding:8px 18px}
+#over{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:15;max-width:90vw}
+@media (max-width:600px){#gameWrap #board{grid-template-columns:repeat(3,var(--cw,100px))}}
+.howto{margin-top:22px;padding-top:16px;border-top:1px solid var(--line);line-height:1.5;font-size:.95rem}
+.howto h3{margin:0 0 10px;font-family:Georgia,serif;font-size:1.15rem}
+.howto p{margin:0 0 10px}
 </style>
 </head>
 <body>
@@ -130,23 +149,27 @@ h1{width:100%;text-align:center;font-size:clamp(1.9rem,5vw,2.7rem);letter-spacin
   <div class="menu-btns">
     <button class="mbtn" data-mode="online">Online</button>
     <button class="mbtn" data-mode="offline">Offline</button>
-    <button class="mbtn" data-mode="puzzles">Puzzles</button>
+    
   </div>
   <p id="menuNote" role="status"></p>
 </div>
 <aside id="settings" class="settings" hidden aria-label="Settings">
   <h2>Settings <button id="closeSet" aria-label="Close settings">✕</button></h2>
   <div class="opt"><span>Theme</span><div class="seg" id="themeSeg"><button data-t="light">Light</button><button data-t="dark">Dark</button></div></div>
-  <label class="row">Show timer <input type="checkbox" id="optTimer"></label>
-  <label class="row">Show hint button <input type="checkbox" id="optHint"></label>
-  <button class="btn" id="toMenuBtn" style="width:100%;margin-top:18px">Back to menu</button>
+  
+  
+  
+<section class="howto"><h3>How to play</h3>
+  <p>Every card has four features: <b>number</b> (1, 2, 3), <b>shape</b> (moon, sun, star), <b>color</b> (blue, white, red) and <b>fill</b> (full, lines, unfilled). A set is three cards where, for each feature, all three cards are the <i>same</i> or all three are <i>different</i>.</p>
+  <p>Select three cards. A valid set is removed and replaced from the deck (+3 points). An invalid pick costs 1 point. If you can’t find a set, use Hint (−1) or add three more cards. The game ends when the deck is empty and no sets remain.</p></section>
 </aside>
 <div class="wrap" id="gameWrap" hidden>
+  <button id="backBtn" class="burger back" aria-label="Back to menu"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
   <header>
     <h1>Triadz</h1>
     <div class="stats">
       <div>Sets<b id="sets">0</b></div>
-      <div>Score<b id="score">0</b></div>
+      <div hidden>Score<b id="score">0</b></div>
       <div>Deck<b id="deck">69</b></div>
       <div>Time<b id="time">0:00</b></div>
     </div>
@@ -160,14 +183,15 @@ h1{width:100%;text-align:center;font-size:clamp(1.9rem,5vw,2.7rem);letter-spacin
     <button class="btn" id="hintBtn">Hint</button>
     <button class="btn" id="addBtn">Add 3 cards</button>
     <button class="btn primary" id="newBtn">New game</button>
-    <button class="btn" id="menuBtn">Menu</button>
+    <button class="btn" id="infBtn">Infinite</button>
+    
   </div>
 
-  <details>
-    <summary>How to play</summary>
-    <p>Every card has four features: <b>number</b> (1, 2, 3), <b>shape</b> (moon, sun, star), <b>color</b> (blue, white, red) and <b>fill</b> (full, lines, unfilled). A set is three cards where, for each feature, all three cards are the <i>same</i> or all three are <i>different</i>.</p>
-    <p>Select three cards. A valid set is removed and replaced from the deck (+3 points). An invalid pick costs 1 point. If you can’t find a set, use Hint (−1) or add three more cards. The game ends when the deck is empty and no sets remain.</p>
-  </details>
+  
+    
+    
+    
+  
 </div>
 
 <script>
@@ -226,8 +250,8 @@ h1{width:100%;text-align:center;font-size:clamp(1.9rem,5vw,2.7rem);letter-spacin
     $('sets').textContent=sets;
     $('score').textContent=score;
     $('deck').textContent=deck.length;
-    $('addBtn').disabled=deck.length===0;
-    $('addBtn').style.opacity=deck.length===0?.4:1;
+    var full=deck.length===0||board.length>=21;$('addBtn').disabled=full;
+    $('addBtn').style.opacity=full?.4:1;fit();
   }
 
   function cardEls(){return $('board').children}
@@ -245,10 +269,10 @@ h1{width:100%;text-align:center;font-size:clamp(1.9rem,5vw,2.7rem);letter-spacin
     locked=true;
     idx.forEach(function(k){els[k].classList.remove('sel');els[k].classList.add(ok?'ok':'no')});
     if(ok){
-      sets++;score+=3;say('Set found! +3','good');
+      sets++;score+=3;say('Set found!','good');
       setTimeout(function(){takeSet(idx)},450);
     }else{
-      score-=1;say('Not a set. −1','bad');
+      score-=1;say('Not a set.','bad');
       setTimeout(function(){selected=[];locked=false;render()},550);
     }
   }
@@ -273,17 +297,17 @@ h1{width:100%;text-align:center;font-size:clamp(1.9rem,5vw,2.7rem);letter-spacin
       added=true;
     }
     render(fresh);
-    if(!findSet(board)){endGame();return}
+    if(!findSet(board)){if(infinite){reshuffle();return}endGame();return}
     if(added)say('No sets were on the board, so 3 cards were added.');
   }
 
   function addThree(){
-    if(locked||deck.length===0)return;
+    if(locked||deck.length===0||board.length>=21)return;
     var had=findSet(board);
     selected=[];
     var s=board.length;
     for(var i=0;i<3&&deck.length;i++)board.push(deck.pop());
-    if(had){score-=1;say('Added 3 cards. A set was already on the board (−1).','bad')}
+    if(had){score-=1;say('Added 3 cards. A set was already on the board.','bad')}
     else say('Added 3 cards.');
     render([s,s+1,s+2]);
   }
@@ -292,10 +316,10 @@ h1{width:100%;text-align:center;font-size:clamp(1.9rem,5vw,2.7rem);letter-spacin
     if(locked)return;
     var s=findSet(board);
     if(!s){say('No sets on the board.');return}
-    score-=1;render();
+    render();
     cardEls()[s[0]].classList.add('hint');
     cardEls()[s[1]].classList.add('hint');
-    say('Two cards from a set are highlighted. −1','');
+    say('Two cards from a set are highlighted.','');
     $('score').textContent=score;
   }
 
@@ -321,19 +345,32 @@ h1{width:100%;text-align:center;font-size:clamp(1.9rem,5vw,2.7rem);letter-spacin
     ensurePlayable([0,1,2,3,4,5,6,7,8,9,10,11]);
   }
 
-  $('newBtn').addEventListener('click',function(){startMode(mode)});
+  $('newBtn').addEventListener('click',function(){infinite=false;startMode(mode)});
   $('addBtn').addEventListener('click',addThree);
   $('hintBtn').addEventListener('click',hint);
-  var mode='offline';
+  var mode='offline',infinite=false;
+  function fit(){
+    var b=$('board');
+    if(!b||$('gameWrap').hidden)return;
+    var cs=getComputedStyle(b),g=parseFloat(cs.columnGap)||12;
+    var w=b.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+    var h=b.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+    var mob=window.innerWidth<=600,n=board.length,cols,rows;
+    if(mob){cols=3;rows=Math.max(4,Math.ceil(n/3))}else{rows=3;cols=Math.max(4,Math.ceil(n/3))}
+    var cw=Math.min((w-g*(cols-1))/cols,((h-g*(rows-1))/rows)*1.5);
+    b.style.setProperty('--cw',Math.max(40,Math.floor(cw))+'px');
+  }
+  window.addEventListener('resize',fit);
+  function reshuffle(){deck=makeDeck();board=[];for(var i=0;i<12;i++)board.push(deck.pop());selected=[];locked=false;ensurePlayable([0,1,2,3,4,5,6,7,8,9,10,11]);say('Deck finished! A fresh deck was shuffled.')}
   var S={theme:'dark',timer:true,hint:true};
   try{var sv=JSON.parse(localStorage.getItem('triad-settings')||'null');if(sv)for(var q in sv)S[q]=sv[q]}catch(e){}
   function applySettings(){
     var r=document.documentElement;
     if(S.theme!=='light')S.theme='dark';r.setAttribute('data-theme',S.theme);
-    $('time').parentNode.style.display=S.timer?'':'none';
-    $('hintBtn').style.display=S.hint?'':'none';
+    
+    
     document.querySelectorAll('#themeSeg button').forEach(function(b){b.classList.toggle('on',b.dataset.t===S.theme)});
-    $('optTimer').checked=S.timer;$('optHint').checked=S.hint;
+    
     try{localStorage.setItem('triad-settings',JSON.stringify(S))}catch(e){}
   }
   function newPuzzle(){
@@ -346,7 +383,7 @@ h1{width:100%;text-align:center;font-size:clamp(1.9rem,5vw,2.7rem);letter-spacin
     render([0,1,2,3,4,5,6,7,8]);
   }
   function startMode(m){
-    mode=m;
+    mode=m;$('infBtn').classList.toggle('primary',infinite&&m==='offline');$('newBtn').classList.toggle('primary',!(infinite&&m==='offline'));
     $('menu').hidden=true;$('gameWrap').hidden=false;
     $('gameWrap').classList.toggle('puz',m==='puzzles');
     $('over').style.display='none';
@@ -367,16 +404,17 @@ h1{width:100%;text-align:center;font-size:clamp(1.9rem,5vw,2.7rem);letter-spacin
   document.querySelectorAll('.mbtn').forEach(function(b){b.addEventListener('click',function(){
     var m=b.dataset.mode;
     if(m==='online'){$('menuNote').textContent='Online play isn’t available yet. Try Offline or Puzzles for now.';return}
-    startMode(m==='puzzles'?'puzzles':'offline');
+    infinite=false;startMode('offline');
   })});
   $('burger').addEventListener('click',function(){var s=$('settings');s.hidden=!s.hidden;this.setAttribute('aria-expanded',String(!s.hidden))});
   $('closeSet').addEventListener('click',function(){$('settings').hidden=true;$('burger').setAttribute('aria-expanded','false')});
   document.addEventListener('keydown',function(e){if(e.key==='Escape')$('closeSet').click()});
   document.querySelectorAll('#themeSeg button').forEach(function(b){b.addEventListener('click',function(){S.theme=b.dataset.t;applySettings()})});
-  $('optTimer').addEventListener('change',function(){S.timer=this.checked;applySettings()});
-  $('optHint').addEventListener('change',function(){S.hint=this.checked;applySettings()});
-  $('toMenuBtn').addEventListener('click',toMenu);
-  $('menuBtn').addEventListener('click',toMenu);
+  
+  
+  
+  $('backBtn').addEventListener('click',toMenu);
+  $('infBtn').addEventListener('click',function(){infinite=true;startMode('offline');say('Infinite mode: the deck reshuffles when it runs out.')});
   applySettings();
 })();
 </script>
