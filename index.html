@@ -11,7 +11,7 @@
   padding-bottom:env(safe-area-inset-bottom,0px);
   --bg:#ece8e0; --panel:#fbfaf7; --ink:#1d1b24; --muted:#6c6877; --line:#cfc9bd;
   --accent:#2a2f6b; --sel:#2a2f6b; --good:#1f9d55; --bad:#d9363e;
-  --c0:#2563d9; --c1:#ffffff; --c2:#d9363e;
+  --c0:#2563d9; --c1:#111111; --c2:#d9363e;
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
@@ -84,7 +84,7 @@ header{flex-direction:column;justify-content:center;gap:10px}
 h1{width:100%;text-align:center;font-size:clamp(1.9rem,5vw,2.7rem);letter-spacing:.02em}
 .stats{justify-content:center}
 .f1 .ray{fill:none}
-.k1{filter:drop-shadow(0 0 .7px rgba(0,0,0,.8))}
+.k1{filter:none}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .k1{filter:none}}
 :root[data-theme="dark"] .k1{filter:none}
 #board{--gap:14px;gap:var(--gap);grid-template-columns:repeat(var(--cols,4),calc((100% - (var(--n,4) - 1) * var(--gap)) / var(--n,4)));justify-content:center}
