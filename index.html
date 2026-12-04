@@ -169,13 +169,9 @@ html,body{height:auto;overflow:auto}
 <button id="burger" class="burger" hidden aria-label="Settings" aria-expanded="false"><span></span><span></span><span></span></button>
 <div id="auth" class="menu">
   <h1 class="logo">Triadz</h1>
-  <p class="tag" id="authTitle">Create your account</p>
+  <p class="tag" id="authTitle">Sign in to play</p>
   <div class="onl">
-    <input id="authName" maxlength="14" placeholder="Name" autocomplete="username" aria-label="Name">
-    <input id="authPass" type="password" placeholder="Password" autocomplete="current-password" aria-label="Password">
-    <button class="mbtn" id="authBtn">Create account</button>
-    <button class="linkbtn" id="authSwitch">Log in</button>
-  </div>
+    <button class="mbtn" id="googleBtn">Continue with Google</button>  </div>
   <p id="authNote" role="status"></p>
 </div>
 <div id="menu" class="menu" hidden>
@@ -559,7 +555,7 @@ html,body{height:auto;overflow:auto}
   $('findBtn').addEventListener('click',function(){onlineNote('Connecting…');setTimeout(function(){if(!$('menu').hidden&&/Connecting|Searching/.test($('menuNote').textContent))onlineNote('Still can’t reach the database. Check that the rules are published and the database URL matches its region.')},8000);loadFB().then(findMatch).catch(function(e){onlineNote('Could not load the online code: '+((e&&e.message)||'unknown error'))})});
   
   var signup=true,AU=null;
-  var AUTH_MSG={'auth/email-already-in-use':'That name is already taken.','auth/invalid-credential':'Wrong name or password.','auth/wrong-password':'Wrong name or password.','auth/user-not-found':'Wrong name or password.','auth/invalid-login-credentials':'Wrong name or password.','auth/weak-password':'Password must be at least 6 characters.','auth/operation-not-allowed':'Accounts aren’t switched on yet. Enable Email/Password sign-in in Firebase.','auth/network-request-failed':'No connection. Try again.','auth/too-many-requests':'Too many tries. Wait a bit and try again.'};
+  var AUTH_MSG={'auth/email-already-in-use':'That email already has an account. Try Log in.','auth/invalid-email':'Enter a valid email address.','auth/unauthorized-domain':'This site isn’t allowed in Firebase yet. Add it under Authentication → Settings → Authorized domains.','auth/popup-blocked':'Your browser blocked the Google window. Allow pop-ups and try again.','auth/account-exists-with-different-credential':'That email already has an account. Log in with your password.','auth/configuration-not-found':'Sign-in isn’t switched on in Firebase yet.','auth/invalid-credential':'Wrong email or password.','auth/wrong-password':'Wrong email or password.','auth/user-not-found':'Wrong email or password.','auth/invalid-login-credentials':'Wrong email or password.','auth/weak-password':'Password must be at least 6 characters.','auth/operation-not-allowed':'Accounts aren’t switched on yet. Enable Email/Password sign-in in Firebase.','auth/network-request-failed':'No connection. Try again.','auth/too-many-requests':'Too many tries. Wait a bit and try again.'};
   function authNote(t){$('authNote').textContent=t}
   function loadAuth(){
     if(AU)return Promise.resolve(AU);
@@ -572,22 +568,30 @@ html,body{height:auto;overflow:auto}
     signup=s;
     $('authTitle').textContent=s?'Create your account':'Log in';
     $('authBtn').textContent=s?'Create account':'Log in';
+    $('authName').style.display=s?'':'none';
     $('authSwitch').textContent=s?'Log in':'Create a new account';
     authNote('');
   }
   function doAuth(){
-    var n=$('authName').value.trim(),p=$('authPass').value;
-    if(!/^[A-Za-z0-9_]{3,14}$/.test(n)){authNote('Name: 3–14 letters, numbers or underscores.');return}
+    var n=$('authName').value.trim(),em=$('authEmail').value.trim(),p=$('authPass').value;
+    if(signup&&(n.length<2||n.length>14)){authNote('Name: 2–14 characters.');return}
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){authNote('Enter a valid email address.');return}
     if(p.length<6){authNote('Password must be at least 6 characters.');return}
     authNote('Please wait…');
     loadAuth().then(function(){
-      var em=n.toLowerCase()+'@triadz.app';
       if(!signup)return AU.signInWithEmailAndPassword(AU.auth,em,p);
       return AU.createUserWithEmailAndPassword(AU.auth,em,p).then(function(c){
         return AU.updateProfile(c.user,{displayName:n}).then(function(){$('profName').textContent=n});
       });
     }).then(function(){authNote('');$('authPass').value=''}).catch(function(e){
       var c=(e&&e.code)||'';authNote(AUTH_MSG[c]||'Something went wrong ('+(c||(e&&e.message)||'unknown')+').');
+    });
+  }
+  function googleAuth(){
+    authNote('Please wait…');
+    loadAuth().then(function(){return AU.signInWithPopup(AU.auth,new AU.GoogleAuthProvider())}).then(function(){authNote('')}).catch(function(e){
+      var c=(e&&e.code)||'';
+      authNote(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request'?'':(AUTH_MSG[c]||'Something went wrong ('+(c||(e&&e.message)||'unknown')+').'));
     });
   }
   function initAuth(){
@@ -606,9 +610,7 @@ html,body{height:auto;overflow:auto}
       });
     }).catch(function(){});
   }
-  $('authBtn').addEventListener('click',doAuth);
-  $('authPass').addEventListener('keydown',function(e){if(e.key==='Enter')doAuth()});
-  $('authSwitch').addEventListener('click',function(){setAuthMode(!signup)});
+  $('googleBtn').addEventListener('click',googleAuth);
   $('logoutBtn').addEventListener('click',function(){loadAuth().then(function(){return AU.signOut(AU.auth)})});
   initAuth();
   applySettings();
