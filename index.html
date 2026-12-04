@@ -499,7 +499,8 @@ html,body{height:auto;overflow:auto}
     var extraX=parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight)+parseFloat(cs.borderLeftWidth)+parseFloat(cs.borderRightWidth);
     var extraY=parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom)+parseFloat(cs.borderTopWidth)+parseFloat(cs.borderBottomWidth);
     var w=gw.clientWidth-parseFloat(gcs.paddingLeft)-parseFloat(gcs.paddingRight)-extraX;
-    var h=window.innerHeight-(b.getBoundingClientRect().top+window.pageYOffset)-(ctl.querySelector('.btn').offsetHeight*(window.innerWidth<=600?2:1)+16)-extraY-40-(window.innerWidth<=600?36:0);
+    var relTop=b.getBoundingClientRect().top-gw.getBoundingClientRect().top;
+    var h=(window.innerWidth<=600?window.innerHeight:gw.clientHeight)-relTop-(ctl.querySelector('.btn').offsetHeight*(window.innerWidth<=600?2:1)+16)-extraY-40-(window.innerWidth<=600?36:0);
     var mob=window.innerWidth<=600,n=board.length,cols,rows;
     if(mob){cols=3;rows=4}else{rows=3;cols=7}
     var cw=mob?(w-g*(cols-1))/cols:Math.min((w-g*(cols-1))/cols,((h-g*(rows-1))/rows)*1.5);
@@ -507,6 +508,8 @@ html,body{height:auto;overflow:auto}
     b.style.setProperty('--ch',Math.max(70,Math.floor((h-g*(rows-1))/rows))+'px');
   }
   window.addEventListener('resize',fit);
+  window.addEventListener('load',fit);
+  if(window.ResizeObserver)new ResizeObserver(function(){fit()}).observe($('gameWrap'));
   function reshuffle(){deck=makeDeck();board=[];for(var i=0;i<12;i++)board.push(deck.pop());selected=[];locked=false;ensurePlayable([0,1,2,3,4,5,6,7,8,9,10,11]);say('Deck finished! A fresh deck was shuffled.')}
   var S={theme:'dark',timer:true,hint:true};
   try{var sv=JSON.parse(localStorage.getItem('triad-settings')||'null');if(sv)for(var q in sv)S[q]=sv[q]}catch(e){}
@@ -541,6 +544,7 @@ html,body{height:auto;overflow:auto}
       newPuzzle();
       say('Find the one set hidden in these 9 cards.');
     }else newGame();
+    setTimeout(fit,150);
   }
   function toMenu(){
     clearInterval(timer);
