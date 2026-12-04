@@ -431,7 +431,7 @@ html,body{height:auto;overflow:auto}
     if(OL)return Promise.resolve(OL);
     var u='https://www.gstatic.com/firebasejs/10.12.2/';
     return Promise.all([import(u+'firebase-app.js'),import(u+'firebase-database.js')]).then(function(m){
-      var app=m[0].initializeApp(FB_CONFIG);OL=m[1];OL.db=OL.getDatabase(app);return OL;
+      var app=m[0].initializeApp(FB_CONFIG);OL=Object.assign({},m[1]);OL.db=OL.getDatabase(app);return OL;
     });
   }
   function enterRoom(code){
@@ -565,7 +565,7 @@ html,body{height:auto;overflow:auto}
     if(AU)return Promise.resolve(AU);
     var u='https://www.gstatic.com/firebasejs/10.12.2/';
     return Promise.all([import(u+'firebase-app.js'),import(u+'firebase-auth.js')]).then(function(m){
-      var app=m[0].initializeApp(FB_CONFIG);AU=m[1];AU.auth=AU.getAuth(app);return AU;
+      var app=m[0].initializeApp(FB_CONFIG);AU=Object.assign({},m[1]);AU.auth=AU.getAuth(app);return AU;
     });
   }
   function setAuthMode(s){
