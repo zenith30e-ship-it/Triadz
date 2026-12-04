@@ -551,7 +551,7 @@ html,body{height:auto;overflow:auto}
     leaveQueue();$('board').style.visibility='';if(unsub){unsub();unsub=null}$('gameWrap').classList.remove('online');$('gameWrap').hidden=true;$('menu').hidden=false;$('onlinePanel').hidden=true;$('settings').hidden=true;
     $('burger').setAttribute('aria-expanded','false');$('menuNote').textContent='';
   }
-  document.querySelectorAll('.mbtn').forEach(function(b){b.addEventListener('click',function(){
+  document.querySelectorAll('.mbtn[data-mode]').forEach(function(b){b.addEventListener('click',function(){
     var m=b.dataset.mode;
     if(m==='online'){onlineNote('Online is locked for now.');return}
     infinite=false;startMode('offline');
@@ -616,7 +616,7 @@ html,body{height:auto;overflow:auto}
       if(v&&v.username){
         myName=v.username;$('profName').textContent=myName;$('nameIn').value=myName;
         $('nameStep').hidden=true;
-        if($('gameWrap').hidden)$('menu').hidden=false;
+        clearInterval(timer);$('gameWrap').hidden=true;$('menu').hidden=false;
       }else{$('profName').textContent='';$('nameStep').hidden=false}
     }).catch(function(e){
       $('nameStep').hidden=false;
