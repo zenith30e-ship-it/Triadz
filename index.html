@@ -174,6 +174,15 @@ html,body{height:auto;overflow:auto}
     <button class="mbtn" id="googleBtn">Continue with Google</button>  </div>
   <p id="authNote" role="status"></p>
 </div>
+<div id="nameStep" class="menu" hidden>
+  <h1 class="logo">Triadz</h1>
+  <p class="tag">Choose your username</p>
+  <div class="onl">
+    <input id="unameIn" maxlength="14" placeholder="Username" autocomplete="off" autocapitalize="off" aria-label="Username">
+    <button class="mbtn" id="unameBtn">Continue</button>
+  </div>
+  <p id="unameNote" role="status"></p>
+</div>
 <div id="menu" class="menu" hidden>
   <h1 class="logo">Triadz</h1>
   
@@ -594,23 +603,59 @@ html,body{height:auto;overflow:auto}
       authNote(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request'?'':(AUTH_MSG[c]||'Something went wrong ('+(c||(e&&e.message)||'unknown')+').'));
     });
   }
+  var myName=null;
+  function unameNote(t){$('unameNote').textContent=t}
+  function checkProfile(u){
+    $('menu').hidden=true;$('nameStep').hidden=true;
+    loadFB().then(function(){return OL.get(OL.ref(OL.db,'users/'+u.uid))}).then(function(s){
+      var v=s.val();
+      if(v&&v.username){
+        myName=v.username;$('profName').textContent=myName;$('nameIn').value=myName;
+        $('nameStep').hidden=true;
+        if($('gameWrap').hidden)$('menu').hidden=false;
+      }else{$('profName').textContent='';$('nameStep').hidden=false}
+    }).catch(function(e){
+      $('nameStep').hidden=false;
+      unameNote('Could not load your profile ('+((e&&(e.code||e.message))||'unknown')+'). Check the database rules.');
+    });
+  }
+  function claimName(){
+    var n=$('unameIn').value.trim(),u=AU&&AU.auth.currentUser;
+    if(!u)return;
+    if(!/^[A-Za-z0-9_]{3,14}$/.test(n)){unameNote('Use 3–14 letters, numbers or underscores.');return}
+    var low=n.toLowerCase();
+    unameNote('Checking…');
+    loadFB().then(function(){
+      return OL.runTransaction(OL.ref(OL.db,'usernames/'+low),function(cur){
+        if(cur===null||cur===u.uid)return u.uid;
+        return;
+      });
+    }).then(function(r){
+      if(!r.committed||r.snapshot.val()!==u.uid){unameNote('That username is taken. Try another.');return}
+      return OL.set(OL.ref(OL.db,'users/'+u.uid),{username:n,lower:low}).then(function(){
+        myName=n;$('profName').textContent=n;$('nameIn').value=n;unameNote('');
+        $('nameStep').hidden=true;$('menu').hidden=false;
+      });
+    }).catch(function(e){unameNote('Could not save ('+((e&&(e.code||e.message))||'unknown')+').')});
+  }
   function initAuth(){
     if(!FB_CONFIG){authNote('Accounts aren’t set up yet.');return}
     loadAuth().then(function(){
       AU.onAuthStateChanged(AU.auth,function(u){
         $('burger').hidden=!u;
         if(u){
-          $('profName').textContent=u.displayName||u.email.split('@')[0];
           $('auth').hidden=true;
-          if($('gameWrap').hidden)$('menu').hidden=false;
+          checkProfile(u);
         }else{
-          clearInterval(timer);
-          $('auth').hidden=false;$('menu').hidden=true;$('gameWrap').hidden=true;$('settings').hidden=true;
+          clearInterval(timer);myName=null;
+          $('auth').hidden=false;$('menu').hidden=true;$('nameStep').hidden=true;$('gameWrap').hidden=true;$('settings').hidden=true;
         }
       });
     }).catch(function(){});
   }
   $('googleBtn').addEventListener('click',googleAuth);
+  $('unameBtn').addEventListener('click',claimName);
+  $('unameIn').addEventListener('keydown',function(e){if(e.key==='Enter')claimName()});
   $('logoutBtn').addEventListener('click',function(){loadAuth().then(function(){return AU.signOut(AU.auth)})});
   initAuth();
   applySettings();
