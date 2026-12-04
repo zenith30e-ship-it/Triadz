@@ -140,6 +140,12 @@ html,body{height:auto;overflow:auto}
 .howto p{margin:0 0 10px}
 #gameWrap #board{flex:none;width:fit-content;max-width:100%;margin:0 auto;align-content:start}
 #gameWrap .controls{flex:1 1 auto;align-items:center;align-content:center;margin-top:0}
+.onl{display:flex;flex-direction:column;gap:10px;width:min(320px,100%)}
+.onl input{font:inherit;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--panel);color:var(--ink);text-align:center}
+#codeIn{text-transform:uppercase;letter-spacing:.2em}
+#players{display:none}
+#gameWrap.online #players{display:block;text-align:center;font-size:.9rem;color:var(--muted);margin-bottom:4px}
+#gameWrap.online #hintBtn,#gameWrap.online #addBtn,#gameWrap.online #newBtn,#gameWrap.online #infBtn,#gameWrap.online .stats>div:nth-child(4){display:none}
 </style>
 </head>
 <body>
@@ -159,6 +165,12 @@ html,body{height:auto;overflow:auto}
     <button class="mbtn" data-mode="online">Online</button>
     <button class="mbtn" data-mode="offline">Offline</button>
     
+  </div>
+  <div id="onlinePanel" class="onl" hidden>
+    <input id="nameIn" maxlength="14" placeholder="Your name" aria-label="Your name">
+    <button class="mbtn" id="createBtn">Create room</button>
+    <input id="codeIn" maxlength="4" placeholder="Room code" aria-label="Room code">
+    <button class="mbtn" id="joinBtn">Join room</button>
   </div>
   <p id="menuNote" role="status"></p>
 </div>
@@ -184,6 +196,7 @@ html,body{height:auto;overflow:auto}
     </div>
   </header>
 
+  <div id="players"></div>
   <div id="msg" role="status" aria-live="polite">Pick three cards that form a set.</div>
   <div id="board"></div>
   <div id="over"></div>
@@ -274,6 +287,7 @@ html,body{height:auto;overflow:auto}
     // evaluate
     render();
     var idx=selected.slice(),els=cardEls();
+    if(mode==='online'){onlineClaim(idx,els);return}
     var ok=isSet(board[idx[0]],board[idx[1]],board[idx[2]]);
     locked=true;
     idx.forEach(function(k){els[k].classList.remove('sel');els[k].classList.add(ok?'ok':'no')});
@@ -358,6 +372,71 @@ html,body{height:auto;overflow:auto}
   $('addBtn').addEventListener('click',addThree);
   $('hintBtn').addEventListener('click',hint);
   var mode='offline',infinite=false;
+  var FB_CONFIG=null; /* PASTE YOUR FIREBASE CONFIG OBJECT HERE */
+  var OL=null,unsub=null,rref=null,uid='u'+Math.random().toString(36).slice(2,8);
+  function cid(c){return c.n*27+c.s*9+c.c*3+c.f}
+  function dec(i){return{n:Math.floor(i/27),s:Math.floor(i/9)%3,c:Math.floor(i/3)%3,f:i%3}}
+  function adv(st){var b=st.board||[];while(!findSet(b.map(dec))&&st.next<81){for(var i=0;i<3;i++)b.push(st.deck[st.next++])}st.board=b;return st}
+  function onlineNote(t){$('menuNote').textContent=t}
+  function loadFB(){
+    if(OL)return Promise.resolve(OL);
+    var u='https://www.gstatic.com/firebasejs/10.12.2/';
+    return Promise.all([import(u+'firebase-app.js'),import(u+'firebase-database.js')]).then(function(m){
+      var app=m[0].initializeApp(FB_CONFIG);OL=m[1];OL.db=OL.getDatabase(app);return OL;
+    });
+  }
+  function enterRoom(code){
+    rref=OL.ref(OL.db,'rooms/'+code);
+    mode='online';$('menu').hidden=true;$('gameWrap').hidden=false;
+    $('gameWrap').classList.remove('puz');$('gameWrap').classList.add('online');
+    clearInterval(timer);$('over').style.display='none';selected=[];locked=false;
+    unsub=OL.onValue(rref,function(snap){
+      var st=snap.val();if(!st||!st.board)return;
+      var sc=st.scores||{},nm=st.names||{};
+      board=st.board.map(dec);deck=new Array(Math.max(0,81-st.next));selected=[];locked=false;
+      sets=sc[uid]||0;
+      $('players').textContent=Object.keys(nm).map(function(k){return nm[k]+(k===uid?' (you)':'')+': '+(sc[k]||0)}).join('  ·  ');
+      render();
+      if(!findSet(board)&&st.next>=81)say('Game over! Room '+code+' is finished.','good');
+      else say('Room '+code+' – share this code. First to find a set scores it.');
+    });
+  }
+  function createRoom(){
+    var code='',L='ABCDEFGHJKLMNPQRSTUVWXYZ';
+    for(var i=0;i<4;i++)code+=L[Math.floor(Math.random()*L.length)];
+    var d=makeDeck().map(cid),st={deck:d,next:12,board:d.slice(0,12),names:{}};
+    st.names[uid]=$('nameIn').value.trim()||'Player';adv(st);
+    OL.set(OL.ref(OL.db,'rooms/'+code),st).then(function(){enterRoom(code)});
+  }
+  function joinRoom(){
+    var code=$('codeIn').value.trim().toUpperCase();
+    if(code.length!==4){onlineNote('Enter the 4-letter room code.');return}
+    OL.get(OL.ref(OL.db,'rooms/'+code)).then(function(s){
+      if(!s.exists()){onlineNote('Room not found.');return}
+      return OL.set(OL.ref(OL.db,'rooms/'+code+'/names/'+uid),$('nameIn').value.trim()||'Player').then(function(){enterRoom(code)});
+    }).catch(function(){onlineNote('Could not connect.')});
+  }
+  function onlineClaim(idx,els){
+    var cs=idx.map(function(i){return board[i]});
+    locked=true;
+    if(!isSet(cs[0],cs[1],cs[2])){
+      idx.forEach(function(k){els[k].classList.add('no')});say('Not a set.','bad');
+      setTimeout(function(){selected=[];locked=false;render()},550);return;
+    }
+    idx.forEach(function(k){els[k].classList.add('ok')});
+    var ids=cs.map(cid);
+    OL.runTransaction(rref,function(st){
+      if(!st||!st.board)return st;
+      for(var k=0;k<3;k++)if(st.board[idx[k]]!==ids[k])return;
+      var b=st.board.slice();
+      if(b.length<=12&&st.next+3<=81){idx.forEach(function(i){b[i]=st.deck[st.next++]})}
+      else{idx.slice().sort(function(a,c){return c-a}).forEach(function(i){b.splice(i,1)})}
+      st.board=b;adv(st);st.scores=st.scores||{};st.scores[uid]=(st.scores[uid]||0)+1;return st;
+    }).then(function(r){
+      if(!r.committed){say('Too slow, someone else got it first.','bad');selected=[];locked=false;render()}
+      else say('Set found!','good');
+    }).catch(function(){selected=[];locked=false;render()});
+  }
   function fit(){
     var b=$('board');
     if(!b||$('gameWrap').hidden)return;
@@ -396,7 +475,7 @@ html,body{height:auto;overflow:auto}
     render([0,1,2,3,4,5,6,7,8]);
   }
   function startMode(m){
-    mode=m;$('infBtn').classList.toggle('primary',infinite&&m==='offline');$('newBtn').classList.toggle('primary',!(infinite&&m==='offline'));
+    mode=m;$('gameWrap').classList.remove('online');$('infBtn').classList.toggle('primary',infinite&&m==='offline');$('newBtn').classList.toggle('primary',!(infinite&&m==='offline'));
     $('menu').hidden=true;$('gameWrap').hidden=false;
     $('gameWrap').classList.toggle('puz',m==='puzzles');
     $('over').style.display='none';
@@ -411,12 +490,12 @@ html,body{height:auto;overflow:auto}
   }
   function toMenu(){
     clearInterval(timer);
-    $('gameWrap').hidden=true;$('menu').hidden=false;$('settings').hidden=true;
+    if(unsub){unsub();unsub=null}$('gameWrap').classList.remove('online');$('gameWrap').hidden=true;$('menu').hidden=false;$('onlinePanel').hidden=true;$('settings').hidden=true;
     $('burger').setAttribute('aria-expanded','false');$('menuNote').textContent='';
   }
   document.querySelectorAll('.mbtn').forEach(function(b){b.addEventListener('click',function(){
     var m=b.dataset.mode;
-    if(m==='online'){$('menuNote').textContent='Online play isn’t available yet. Try Offline or Puzzles for now.';return}
+    if(m==='online'){if(!FB_CONFIG){onlineNote('Online isn’t set up yet.');return}$('onlinePanel').hidden=false;onlineNote('');return}
     infinite=false;startMode('offline');
   })});
   $('burger').addEventListener('click',function(){var s=$('settings');s.hidden=!s.hidden;this.setAttribute('aria-expanded',String(!s.hidden))});
@@ -428,6 +507,8 @@ html,body{height:auto;overflow:auto}
   
   $('backBtn').addEventListener('click',toMenu);
   $('infBtn').addEventListener('click',function(){infinite=true;startMode('offline');say('Infinite mode: the deck reshuffles when it runs out.')});
+  $('createBtn').addEventListener('click',function(){onlineNote('Connecting…');loadFB().then(createRoom).catch(function(){onlineNote('Could not connect to the online server.')})});
+  $('joinBtn').addEventListener('click',function(){onlineNote('Connecting…');loadFB().then(joinRoom).catch(function(){onlineNote('Could not connect to the online server.')})});
   applySettings();
 })();
 </script>
