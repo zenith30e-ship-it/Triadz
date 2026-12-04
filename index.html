@@ -131,7 +131,8 @@ body{min-height:0}
 html,body{height:auto;overflow:auto}
 .menu{min-height:100vh;min-height:100dvh;height:auto}
 #gameWrap:not([hidden]){height:auto;min-height:100%;padding:10px 8px}
-#gameWrap #board{grid-template-columns:repeat(2,var(--cw,160px))}
+#gameWrap #board{grid-template-columns:repeat(3,var(--cw,100px))}
+#gameWrap .card{aspect-ratio:auto;height:var(--ch,100px)}
 #gameWrap .controls{flex:none;padding:14px 0 28px}
 }
 .howto{margin-top:22px;padding-top:16px;border-top:1px solid var(--line);line-height:1.5;font-size:.95rem}
@@ -365,11 +366,12 @@ html,body{height:auto;overflow:auto}
     var extraX=parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight)+parseFloat(cs.borderLeftWidth)+parseFloat(cs.borderRightWidth);
     var extraY=parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom)+parseFloat(cs.borderTopWidth)+parseFloat(cs.borderBottomWidth);
     var w=gw.clientWidth-parseFloat(gcs.paddingLeft)-parseFloat(gcs.paddingRight)-extraX;
-    var h=window.innerHeight-b.getBoundingClientRect().top-(ctl.querySelector('.btn').offsetHeight*(window.innerWidth<=600?2:1)+16)-extraY-40;
+    var h=window.innerHeight-(b.getBoundingClientRect().top+window.pageYOffset)-(ctl.querySelector('.btn').offsetHeight*(window.innerWidth<=600?2:1)+16)-extraY-40-(window.innerWidth<=600?36:0);
     var mob=window.innerWidth<=600,n=board.length,cols,rows;
-    if(mob){cols=2;rows=11}else{rows=3;cols=7}
+    if(mob){cols=3;rows=4}else{rows=3;cols=7}
     var cw=mob?(w-g*(cols-1))/cols:Math.min((w-g*(cols-1))/cols,((h-g*(rows-1))/rows)*1.5);
     b.style.setProperty('--cw',Math.max(40,Math.floor(cw))+'px');
+    b.style.setProperty('--ch',Math.max(70,Math.floor((h-g*(rows-1))/rows))+'px');
   }
   window.addEventListener('resize',fit);
   function reshuffle(){deck=makeDeck();board=[];for(var i=0;i<12;i++)board.push(deck.pop());selected=[];locked=false;ensurePlayable([0,1,2,3,4,5,6,7,8,9,10,11]);say('Deck finished! A fresh deck was shuffled.')}
