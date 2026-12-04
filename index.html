@@ -127,7 +127,13 @@ body{min-height:0}
 #gameWrap .controls{margin-top:8px;gap:8px}
 #gameWrap button.btn{padding:8px 18px}
 #over{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:15;max-width:90vw}
-@media (max-width:600px){#gameWrap #board{grid-template-columns:repeat(3,var(--cw,100px))}}
+@media (max-width:600px){
+html,body{height:auto;overflow:auto}
+.menu{min-height:100vh;min-height:100dvh;height:auto}
+#gameWrap:not([hidden]){height:auto;min-height:100%;padding:10px 8px}
+#gameWrap #board{grid-template-columns:repeat(2,var(--cw,160px))}
+#gameWrap .controls{flex:none;padding:14px 0 28px}
+}
 .howto{margin-top:22px;padding-top:16px;border-top:1px solid var(--line);line-height:1.5;font-size:.95rem}
 .howto h3{margin:0 0 10px;font-family:Georgia,serif;font-size:1.15rem}
 .howto p{margin:0 0 10px}
@@ -361,8 +367,8 @@ body{min-height:0}
     var w=gw.clientWidth-parseFloat(gcs.paddingLeft)-parseFloat(gcs.paddingRight)-extraX;
     var h=window.innerHeight-b.getBoundingClientRect().top-(ctl.querySelector('.btn').offsetHeight*(window.innerWidth<=600?2:1)+16)-extraY-40;
     var mob=window.innerWidth<=600,n=board.length,cols,rows;
-    if(mob){cols=3;rows=7}else{rows=3;cols=7}
-    var cw=Math.min((w-g*(cols-1))/cols,((h-g*(rows-1))/rows)*1.5);
+    if(mob){cols=2;rows=11}else{rows=3;cols=7}
+    var cw=mob?(w-g*(cols-1))/cols:Math.min((w-g*(cols-1))/cols,((h-g*(rows-1))/rows)*1.5);
     b.style.setProperty('--cw',Math.max(40,Math.floor(cw))+'px');
   }
   window.addEventListener('resize',fit);
