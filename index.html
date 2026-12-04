@@ -146,6 +146,15 @@ html,body{height:auto;overflow:auto}
 #players{display:none}
 #gameWrap.online #players{display:block;text-align:center;font-size:.9rem;color:var(--muted);margin-bottom:4px}
 #gameWrap.online #hintBtn,#gameWrap.online #addBtn,#gameWrap.online #newBtn,#gameWrap.online #infBtn,#gameWrap.online .stats>div:nth-child(4){display:none}
+.mbtn.locked{opacity:.55;border-style:dashed}
+.linkbtn{background:none;border:0;color:var(--accent);font:inherit;cursor:pointer;text-decoration:underline;padding:4px}
+#authNote{min-height:1.4em;margin:0;color:var(--muted);max-width:320px}
+.profile{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;margin-bottom:14px;border:1.5px solid var(--line);border-radius:12px;font-weight:700}
+.settings{display:flex;flex-direction:column}
+.howto{margin-top:auto;padding-top:18px;border-top:0}
+.howto summary{cursor:pointer;font-weight:700;font-family:Georgia,"Times New Roman",serif;font-size:1.1rem;padding:10px 14px;border:1.5px solid var(--accent);border-radius:12px;color:var(--accent);list-style:none;text-align:center}
+.howto summary::-webkit-details-marker{display:none}
+.howto[open] summary{margin-bottom:12px}
 </style>
 </head>
 <body>
@@ -157,12 +166,23 @@ html,body{height:auto;overflow:auto}
   </defs>
 </svg>
 
-<button id="burger" class="burger" aria-label="Settings" aria-expanded="false"><span></span><span></span><span></span></button>
-<div id="menu" class="menu">
+<button id="burger" class="burger" hidden aria-label="Settings" aria-expanded="false"><span></span><span></span><span></span></button>
+<div id="auth" class="menu">
+  <h1 class="logo">Triadz</h1>
+  <p class="tag" id="authTitle">Create your account</p>
+  <div class="onl">
+    <input id="authName" maxlength="14" placeholder="Name" autocomplete="username" aria-label="Name">
+    <input id="authPass" type="password" placeholder="Password" autocomplete="current-password" aria-label="Password">
+    <button class="mbtn" id="authBtn">Create account</button>
+    <button class="linkbtn" id="authSwitch">Log in</button>
+  </div>
+  <p id="authNote" role="status"></p>
+</div>
+<div id="menu" class="menu" hidden>
   <h1 class="logo">Triadz</h1>
   
   <div class="menu-btns">
-    <button class="mbtn" data-mode="online">Online</button>
+    <button class="mbtn locked" data-mode="online">Online 🔒</button>
     <button class="mbtn" data-mode="offline">Offline</button>
     
   </div>
@@ -175,14 +195,15 @@ html,body{height:auto;overflow:auto}
   <p id="menuNote" role="status"></p>
 </div>
 <aside id="settings" class="settings" hidden aria-label="Settings">
+  <div class="profile"><span id="profName"></span><button class="linkbtn" id="logoutBtn">Log out</button></div>
   <h2>Settings <button id="closeSet" aria-label="Close settings">✕</button></h2>
   <div class="opt"><span>Theme</span><div class="seg" id="themeSeg"><button data-t="light">Light</button><button data-t="dark">Dark</button></div></div>
   
   
   
-<section class="howto"><h3>How to play</h3>
+<details class="howto"><summary>How to play</summary>
   <p>Every card has four features: <b>number</b> (1, 2, 3), <b>shape</b> (moon, sun, star), <b>color</b> (blue, white, red) and <b>fill</b> (full, lines, unfilled). A set is three cards where, for each feature, all three cards are the <i>same</i> or all three are <i>different</i>.</p>
-  <p>Select three cards. A valid set is removed and replaced from the deck (+3 points). An invalid pick costs 1 point. If you can’t find a set, use Hint (−1) or add three more cards. The game ends when the deck is empty and no sets remain.</p></section>
+  <p>Select three cards. A valid set is removed and replaced from the deck (+3 points). An invalid pick costs 1 point. If you can’t find a set, use Hint (−1) or add three more cards. The game ends when the deck is empty and no sets remain.</p></details>
 </aside>
 <div class="wrap" id="gameWrap" hidden>
   <button id="backBtn" class="burger back" aria-label="Back to menu"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
@@ -373,11 +394,12 @@ html,body{height:auto;overflow:auto}
   $('hintBtn').addEventListener('click',hint);
   var mode='offline',infinite=false;
   var FB_CONFIG={apiKey:"AIzaSyB_Hbf3CO9w2dN4zSt0v8YzPnaBCu2mqjY",authDomain:"triadz-d55e3.firebaseapp.com",databaseURL:"https://triadz-d55e3-default-rtdb.firebaseio.com",projectId:"triadz-d55e3",storageBucket:"triadz-d55e3.firebasestorage.app",messagingSenderId:"926468569702",appId:"1:926468569702:web:da858a16d6daec930ccba7"};
-  var OL=null,unsub=null,rref=null,odc=null,wref=null,uid='u'+Math.random().toString(36).slice(2,8);
+  var OL=null,unsub=null,rref=null,odc=null,hb=null,wref=null,uid=(function(){try{var u=sessionStorage.getItem('triad-uid');if(!u){u='u'+Math.random().toString(36).slice(2,8);sessionStorage.setItem('triad-uid',u)}return u}catch(e){return 'u'+Math.random().toString(36).slice(2,8)}})();
   function cid(c){return c.n*27+c.s*9+c.c*3+c.f}
   function dec(i){return{n:Math.floor(i/27),s:Math.floor(i/9)%3,c:Math.floor(i/3)%3,f:i%3}}
   function adv(st){var b=st.board||[];while(!findSet(b.map(dec))&&st.next<81){for(var i=0;i<3;i++)b.push(st.deck[st.next++])}st.board=b;return st}
   function leaveQueue(){
+    clearInterval(hb);
     if(odc){odc.cancel();odc=null}
     if(OL&&wref){OL.runTransaction(wref,function(cur){return cur&&cur.uid===uid?null:cur})}
   }
@@ -391,7 +413,7 @@ html,body{height:auto;overflow:auto}
     OL.set(OL.ref(OL.db,'rooms/'+code),st).then(function(){
       return OL.runTransaction(wref,function(cur){
         claimed=null;
-        if(cur&&cur.uid!==uid&&Date.now()-cur.ts<60000){claimed=cur;return null}
+        if(cur&&cur.uid!==uid&&Date.now()-cur.ts<25000){claimed=cur;return null}
         return {uid:uid,name:name,ts:Date.now(),room:code};
       });
     }).then(function(){
@@ -400,6 +422,7 @@ html,body{height:auto;overflow:auto}
         return OL.set(OL.ref(OL.db,'rooms/'+claimed.room+'/names/'+uid),name).then(function(){enterRoom(claimed.room)});
       }
       odc=OL.onDisconnect(wref);odc.remove();
+      hb=setInterval(function(){OL.runTransaction(wref,function(cur){if(cur&&cur.uid===uid){cur.ts=Date.now()}return cur})},10000);
       enterRoom(code);
     }).catch(function(e){onlineNote('Could not connect: '+((e&&(e.code||e.message))||'unknown error'))});
   }
@@ -420,11 +443,11 @@ html,body{height:auto;overflow:auto}
       var st=snap.val();if(!st||!st.board)return;
       var sc=st.scores||{},nm=st.names||{};
       board=st.board.map(dec);deck=new Array(Math.max(0,81-st.next));selected=[];locked=false;
-      sets=sc[uid]||0;var np=Object.keys(nm).length,wait=np<2;locked=wait;$('board').style.visibility=wait?'hidden':'';if(!wait&&odc){odc.cancel();odc=null}
+      sets=sc[uid]||0;var np=Object.keys(nm).length,wait=np<2;locked=wait;$('board').style.visibility=wait?'hidden':'';if(!wait){if(odc){odc.cancel();odc=null}clearInterval(hb)}
       $('players').textContent=Object.keys(nm).map(function(k){return nm[k]+(k===uid?' (you)':'')+': '+(sc[k]||0)}).join('  ·  ');
       render();
       if(wait)say('Searching for an opponent… the game starts as soon as someone joins.');else if(!findSet(board)&&st.next>=81){var my=sc[uid]||0,best=0;Object.keys(sc).forEach(function(k){if(k!==uid)best=Math.max(best,sc[k])});say(my>best?'Game over – you won!':my<best?'Game over – you lost.':'Game over – it\u2019s a tie!','good')}
-      else say('Matched! First to find a set scores it.');
+      else say('Matched with '+(Object.keys(nm).filter(function(k){return k!==uid}).map(function(k){return nm[k]})[0]||'a player')+'! First to find a set scores it.');
     });
   }
   function createRoom(){
@@ -521,7 +544,7 @@ html,body{height:auto;overflow:auto}
   }
   document.querySelectorAll('.mbtn').forEach(function(b){b.addEventListener('click',function(){
     var m=b.dataset.mode;
-    if(m==='online'){if(!FB_CONFIG){onlineNote('Online isn’t set up yet.');return}$('onlinePanel').hidden=false;onlineNote('');return}
+    if(m==='online'){onlineNote('Online is locked for now.');return}
     infinite=false;startMode('offline');
   })});
   $('burger').addEventListener('click',function(){var s=$('settings');s.hidden=!s.hidden;this.setAttribute('aria-expanded',String(!s.hidden))});
@@ -535,6 +558,59 @@ html,body{height:auto;overflow:auto}
   $('infBtn').addEventListener('click',function(){infinite=true;startMode('offline');say('Infinite mode: the deck reshuffles when it runs out.')});
   $('findBtn').addEventListener('click',function(){onlineNote('Connecting…');setTimeout(function(){if(!$('menu').hidden&&/Connecting|Searching/.test($('menuNote').textContent))onlineNote('Still can’t reach the database. Check that the rules are published and the database URL matches its region.')},8000);loadFB().then(findMatch).catch(function(e){onlineNote('Could not load the online code: '+((e&&e.message)||'unknown error'))})});
   
+  var signup=true,AU=null;
+  var AUTH_MSG={'auth/email-already-in-use':'That name is already taken.','auth/invalid-credential':'Wrong name or password.','auth/wrong-password':'Wrong name or password.','auth/user-not-found':'Wrong name or password.','auth/invalid-login-credentials':'Wrong name or password.','auth/weak-password':'Password must be at least 6 characters.','auth/operation-not-allowed':'Accounts aren’t switched on yet. Enable Email/Password sign-in in Firebase.','auth/network-request-failed':'No connection. Try again.','auth/too-many-requests':'Too many tries. Wait a bit and try again.'};
+  function authNote(t){$('authNote').textContent=t}
+  function loadAuth(){
+    if(AU)return Promise.resolve(AU);
+    var u='https://www.gstatic.com/firebasejs/10.12.2/';
+    return Promise.all([import(u+'firebase-app.js'),import(u+'firebase-auth.js')]).then(function(m){
+      var app=m[0].initializeApp(FB_CONFIG);AU=m[1];AU.auth=AU.getAuth(app);return AU;
+    });
+  }
+  function setAuthMode(s){
+    signup=s;
+    $('authTitle').textContent=s?'Create your account':'Log in';
+    $('authBtn').textContent=s?'Create account':'Log in';
+    $('authSwitch').textContent=s?'Log in':'Create a new account';
+    authNote('');
+  }
+  function doAuth(){
+    var n=$('authName').value.trim(),p=$('authPass').value;
+    if(!/^[A-Za-z0-9_]{3,14}$/.test(n)){authNote('Name: 3–14 letters, numbers or underscores.');return}
+    if(p.length<6){authNote('Password must be at least 6 characters.');return}
+    authNote('Please wait…');
+    loadAuth().then(function(){
+      var em=n.toLowerCase()+'@triadz.app';
+      if(!signup)return AU.signInWithEmailAndPassword(AU.auth,em,p);
+      return AU.createUserWithEmailAndPassword(AU.auth,em,p).then(function(c){
+        return AU.updateProfile(c.user,{displayName:n}).then(function(){$('profName').textContent=n});
+      });
+    }).then(function(){authNote('');$('authPass').value=''}).catch(function(e){
+      var c=(e&&e.code)||'';authNote(AUTH_MSG[c]||'Something went wrong ('+(c||(e&&e.message)||'unknown')+').');
+    });
+  }
+  function initAuth(){
+    if(!FB_CONFIG){authNote('Accounts aren’t set up yet.');return}
+    loadAuth().then(function(){
+      AU.onAuthStateChanged(AU.auth,function(u){
+        $('burger').hidden=!u;
+        if(u){
+          $('profName').textContent=u.displayName||u.email.split('@')[0];
+          $('auth').hidden=true;
+          if($('gameWrap').hidden)$('menu').hidden=false;
+        }else{
+          clearInterval(timer);
+          $('auth').hidden=false;$('menu').hidden=true;$('gameWrap').hidden=true;$('settings').hidden=true;
+        }
+      });
+    }).catch(function(){});
+  }
+  $('authBtn').addEventListener('click',doAuth);
+  $('authPass').addEventListener('keydown',function(e){if(e.key==='Enter')doAuth()});
+  $('authSwitch').addEventListener('click',function(){setAuthMode(!signup)});
+  $('logoutBtn').addEventListener('click',function(){loadAuth().then(function(){return AU.signOut(AU.auth)})});
+  initAuth();
   applySettings();
 })();
 </script>
