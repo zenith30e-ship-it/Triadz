@@ -168,9 +168,9 @@ html,body{height:auto;overflow:auto}
   </div>
   <div id="onlinePanel" class="onl" hidden>
     <input id="nameIn" maxlength="14" placeholder="Your name" aria-label="Your name">
-    <button class="mbtn" id="createBtn">Create room</button>
-    <input id="codeIn" maxlength="4" placeholder="Room code" aria-label="Room code">
-    <button class="mbtn" id="joinBtn">Join room</button>
+    <button class="mbtn" id="findBtn">Find match</button>
+    
+    
   </div>
   <p id="menuNote" role="status"></p>
 </div>
@@ -373,10 +373,36 @@ html,body{height:auto;overflow:auto}
   $('hintBtn').addEventListener('click',hint);
   var mode='offline',infinite=false;
   var FB_CONFIG={apiKey:"AIzaSyB_Hbf3CO9w2dN4zSt0v8YzPnaBCu2mqjY",authDomain:"triadz-d55e3.firebaseapp.com",databaseURL:"https://triadz-d55e3-default-rtdb.firebaseio.com",projectId:"triadz-d55e3",storageBucket:"triadz-d55e3.firebasestorage.app",messagingSenderId:"926468569702",appId:"1:926468569702:web:da858a16d6daec930ccba7"};
-  var OL=null,unsub=null,rref=null,uid='u'+Math.random().toString(36).slice(2,8);
+  var OL=null,unsub=null,rref=null,odc=null,wref=null,uid='u'+Math.random().toString(36).slice(2,8);
   function cid(c){return c.n*27+c.s*9+c.c*3+c.f}
   function dec(i){return{n:Math.floor(i/27),s:Math.floor(i/9)%3,c:Math.floor(i/3)%3,f:i%3}}
   function adv(st){var b=st.board||[];while(!findSet(b.map(dec))&&st.next<81){for(var i=0;i<3;i++)b.push(st.deck[st.next++])}st.board=b;return st}
+  function leaveQueue(){
+    if(odc){odc.cancel();odc=null}
+    if(OL&&wref){OL.runTransaction(wref,function(cur){return cur&&cur.uid===uid?null:cur})}
+  }
+  function findMatch(){
+    var name=$('nameIn').value.trim()||'Player',code='',L='ABCDEFGHJKLMNPQRSTUVWXYZ',claimed=null;
+    for(var i=0;i<6;i++)code+=L[Math.floor(Math.random()*L.length)];
+    var d=makeDeck().map(cid),st={deck:d,next:12,board:d.slice(0,12),names:{}};
+    st.names[uid]=name;adv(st);
+    wref=OL.ref(OL.db,'matchmaking/waiting');
+    onlineNote('Searching for an opponent…');
+    OL.set(OL.ref(OL.db,'rooms/'+code),st).then(function(){
+      return OL.runTransaction(wref,function(cur){
+        claimed=null;
+        if(cur&&cur.uid!==uid&&Date.now()-cur.ts<60000){claimed=cur;return null}
+        return {uid:uid,name:name,ts:Date.now(),room:code};
+      });
+    }).then(function(){
+      if(claimed){
+        OL.remove(OL.ref(OL.db,'rooms/'+code));
+        return OL.set(OL.ref(OL.db,'rooms/'+claimed.room+'/names/'+uid),name).then(function(){enterRoom(claimed.room)});
+      }
+      odc=OL.onDisconnect(wref);odc.remove();
+      enterRoom(code);
+    }).catch(function(e){onlineNote('Could not connect: '+((e&&(e.code||e.message))||'unknown error'))});
+  }
   function onlineNote(t){$('menuNote').textContent=t}
   function loadFB(){
     if(OL)return Promise.resolve(OL);
@@ -394,11 +420,11 @@ html,body{height:auto;overflow:auto}
       var st=snap.val();if(!st||!st.board)return;
       var sc=st.scores||{},nm=st.names||{};
       board=st.board.map(dec);deck=new Array(Math.max(0,81-st.next));selected=[];locked=false;
-      sets=sc[uid]||0;
+      sets=sc[uid]||0;var np=Object.keys(nm).length,wait=np<2;locked=wait;$('board').style.visibility=wait?'hidden':'';if(!wait&&odc){odc.cancel();odc=null}
       $('players').textContent=Object.keys(nm).map(function(k){return nm[k]+(k===uid?' (you)':'')+': '+(sc[k]||0)}).join('  ·  ');
       render();
-      if(!findSet(board)&&st.next>=81)say('Game over! Room '+code+' is finished.','good');
-      else say('Room '+code+' – share this code. First to find a set scores it.');
+      if(wait)say('Searching for an opponent… the game starts as soon as someone joins.');else if(!findSet(board)&&st.next>=81){var my=sc[uid]||0,best=0;Object.keys(sc).forEach(function(k){if(k!==uid)best=Math.max(best,sc[k])});say(my>best?'Game over – you won!':my<best?'Game over – you lost.':'Game over – it\u2019s a tie!','good')}
+      else say('Matched! First to find a set scores it.');
     });
   }
   function createRoom(){
@@ -475,7 +501,7 @@ html,body{height:auto;overflow:auto}
     render([0,1,2,3,4,5,6,7,8]);
   }
   function startMode(m){
-    mode=m;$('gameWrap').classList.remove('online');$('infBtn').classList.toggle('primary',infinite&&m==='offline');$('newBtn').classList.toggle('primary',!(infinite&&m==='offline'));
+    mode=m;$('board').style.visibility='';$('gameWrap').classList.remove('online');$('infBtn').classList.toggle('primary',infinite&&m==='offline');$('newBtn').classList.toggle('primary',!(infinite&&m==='offline'));
     $('menu').hidden=true;$('gameWrap').hidden=false;
     $('gameWrap').classList.toggle('puz',m==='puzzles');
     $('over').style.display='none';
@@ -490,7 +516,7 @@ html,body{height:auto;overflow:auto}
   }
   function toMenu(){
     clearInterval(timer);
-    if(unsub){unsub();unsub=null}$('gameWrap').classList.remove('online');$('gameWrap').hidden=true;$('menu').hidden=false;$('onlinePanel').hidden=true;$('settings').hidden=true;
+    leaveQueue();$('board').style.visibility='';if(unsub){unsub();unsub=null}$('gameWrap').classList.remove('online');$('gameWrap').hidden=true;$('menu').hidden=false;$('onlinePanel').hidden=true;$('settings').hidden=true;
     $('burger').setAttribute('aria-expanded','false');$('menuNote').textContent='';
   }
   document.querySelectorAll('.mbtn').forEach(function(b){b.addEventListener('click',function(){
@@ -507,8 +533,8 @@ html,body{height:auto;overflow:auto}
   
   $('backBtn').addEventListener('click',toMenu);
   $('infBtn').addEventListener('click',function(){infinite=true;startMode('offline');say('Infinite mode: the deck reshuffles when it runs out.')});
-  $('createBtn').addEventListener('click',function(){onlineNote('Connecting…');loadFB().then(createRoom).catch(function(){onlineNote('Could not connect to the online server.')})});
-  $('joinBtn').addEventListener('click',function(){onlineNote('Connecting…');loadFB().then(joinRoom).catch(function(){onlineNote('Could not connect to the online server.')})});
+  $('findBtn').addEventListener('click',function(){onlineNote('Connecting…');setTimeout(function(){if(!$('menu').hidden&&/Connecting|Searching/.test($('menuNote').textContent))onlineNote('Still can’t reach the database. Check that the rules are published and the database URL matches its region.')},8000);loadFB().then(findMatch).catch(function(e){onlineNote('Could not load the online code: '+((e&&e.message)||'unknown error'))})});
+  
   applySettings();
 })();
 </script>
