@@ -119,7 +119,7 @@ h1{width:100%;text-align:center;font-size:clamp(1.9rem,5vw,2.7rem);letter-spacin
 .seg button.on{background:var(--accent);color:var(--bg)}
 .row{display:flex;justify-content:space-between;align-items:center;margin:14px 0;font-weight:600}
 .row input{width:20px;height:20px;accent-color:var(--accent)}
-#gameWrap.puz .stats>div:nth-child(3),#gameWrap.puz #addBtn,#gameWrap.puz #hintBtn{display:none}
+#gameWrap.puz .s-score,#gameWrap.puz #addBtn,#gameWrap.puz #hintBtn{display:none}
 .back{left:14px;right:auto}
 .back{color:var(--ink)}
 :root[data-theme="dark"] .back{color:#fff}
@@ -151,9 +151,13 @@ html,body{height:auto;overflow:auto}
 .onl{display:flex;flex-direction:column;gap:10px;width:min(320px,100%)}
 .onl input{font:inherit;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--panel);color:var(--ink);text-align:center}
 #codeIn{text-transform:uppercase;letter-spacing:.2em}
-#players{display:none}
+#players{display:none!important}
+.stats>.pl{display:none}
+#gameWrap.online .stats>.pl{display:block}
+.pl span{display:block;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:0 auto}
+@media (max-width:600px){.pl span{max-width:84px}}
 #gameWrap.online #players{display:block;text-align:center;font-size:.9rem;color:var(--muted);margin-bottom:4px}
-#gameWrap.online #hintBtn,#gameWrap.online #addBtn,#gameWrap.online #newBtn,#gameWrap.online #infBtn,#gameWrap.online .stats>div:nth-child(4){display:none}
+#gameWrap.online #hintBtn,#gameWrap.online #addBtn,#gameWrap.online #newBtn,#gameWrap.online #infBtn,#gameWrap.online .s-time,#gameWrap.online .s-sets{display:none}
 #gameWrap.waiting .stats,#gameWrap.waiting #players{display:none}
 .card{position:relative}
 .card.opp{border-color:#ff4d4d;box-shadow:0 0 0 3px #ff4d4d}
@@ -230,10 +234,12 @@ html,body{height:auto;overflow:auto}
   <header>
     <h1>Triadz</h1>
     <div class="stats">
-      <div>Sets<b id="sets">0</b></div>
-      <div hidden>Score<b id="score">0</b></div>
+      <div class="pl" id="youBox"><span id="youName">You</span><b id="youSets">0</b></div>
+      <div class="s-sets">Sets<b id="sets">0</b></div>
+      <div class="s-score" hidden>Score<b id="score">0</b></div>
       <div>Deck<b id="deck">69</b></div>
-      <div>Time<b id="time">0:00</b></div>
+      <div class="s-time">Time<b id="time">0:00</b></div>
+      <div class="pl" id="oppBox"><span id="oppName">Opponent</span><b id="oppSets">0</b></div>
     </div>
   </header>
 
@@ -466,7 +472,7 @@ html,body{height:auto;overflow:auto}
       var app=m[0].initializeApp(FB_CONFIG);OL=Object.assign({},m[1]);OL.db=OL.getDatabase(app);return OL;
     });
   }
-  var roomCode=null,oppSel=[],lastKey='';
+  var roomCode=null,oppSel=[],lastKey='',claiming=false;
   function pushSel(){
     if(mode!=='online'||!OL||!roomCode)return;
     var ids=selected.map(function(i){return board[i]?cid(board[i]):null}).filter(function(x){return x!==null});
@@ -481,7 +487,7 @@ html,body{height:auto;overflow:auto}
     }
   }
   function enterRoom(code){
-    rref=OL.ref(OL.db,'rooms/'+code);roomCode=code;lastKey='';oppSel=[];
+    rref=OL.ref(OL.db,'rooms/'+code);roomCode=code;lastKey='';oppSel=[];claiming=false;
     mode='online';
     $('board').innerHTML='';$('board').style.visibility='hidden';
     $('gameWrap').classList.remove('puz');$('gameWrap').classList.add('online');$('gameWrap').classList.add('waiting');
@@ -496,9 +502,11 @@ html,body{height:auto;overflow:auto}
       if(key===lastKey){applyOpp();return}
       lastKey=key;
       board=st.board.map(dec);deck=new Array(Math.max(0,81-st.next));
-      var had=selected.length>0;selected=[];if(had)pushSel();
+      var had=selected.length>0;selected=[];if(had&&!claiming)pushSel();
       sets=sc[uid]||0;locked=wait;$('gameWrap').classList.toggle('waiting',wait);$('board').style.visibility=wait?'hidden':'';if(!wait){if(odc){odc.cancel();odc=null}clearInterval(hb)}
-      $('players').textContent=Object.keys(nm).map(function(k){return nm[k]+(k===uid?' (you)':'')+': '+(sc[k]||0)}).join('  ·  ');
+      var ok=Object.keys(nm).filter(function(k){return k!==uid})[0];
+      $('youName').textContent=(nm[uid]||myName||'You')+' (You)';$('youSets').textContent=sc[uid]||0;
+      $('oppName').textContent=ok?nm[ok]:'Opponent';$('oppSets').textContent=ok?(sc[ok]||0):0;
       render();
       if(wait)say('Searching for an opponent… the game starts as soon as someone joins.');else if(!findSet(board)&&st.next>=81){var my=sc[uid]||0,best=0;Object.keys(sc).forEach(function(k){if(k!==uid)best=Math.max(best,sc[k])});say(my>best?'Game over – you won!':my<best?'Game over – you lost.':'Game over – it\u2019s a tie!','good')}
       else say('Matched with '+(Object.keys(nm).filter(function(k){return k!==uid}).map(function(k){return nm[k]})[0]||'a player')+'! First to find a set scores it.');
@@ -527,18 +535,19 @@ html,body{height:auto;overflow:auto}
       setTimeout(function(){selected=[];locked=false;render();pushSel()},550);return;
     }
     idx.forEach(function(k){els[k].classList.add('ok')});
-    var ids=cs.map(cid);
+    var ids=cs.map(cid);claiming=true;
     OL.runTransaction(rref,function(st){
       if(!st||!st.board)return st;
       for(var k=0;k<3;k++)if(st.board[idx[k]]!==ids[k])return;
       var b=st.board.slice();
       if(b.length<=12&&st.next+3<=81){idx.forEach(function(i){b[i]=st.deck[st.next++]})}
       else{idx.slice().sort(function(a,c){return c-a}).forEach(function(i){b.splice(i,1)})}
-      st.board=b;adv(st);st.scores=st.scores||{};st.scores[uid]=(st.scores[uid]||0)+1;return st;
+      if(st.sel)delete st.sel[uid];st.board=b;adv(st);st.scores=st.scores||{};st.scores[uid]=(st.scores[uid]||0)+1;return st;
     }).then(function(r){
+      claiming=false;
       if(!r.committed){say('Too slow, someone else got it first.','bad');selected=[];locked=false;render();pushSel()}
       else say('Set found!','good');
-    }).catch(function(){selected=[];locked=false;render();pushSel()});
+    }).catch(function(){claiming=false;selected=[];locked=false;render();pushSel()});
   }
   function fit(){
     var b=$('board');
