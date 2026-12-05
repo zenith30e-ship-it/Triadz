@@ -22,17 +22,17 @@
   padding-bottom:env(safe-area-inset-bottom,0px);
   --bg:#ece8e0; --panel:#fbfaf7; --ink:#1d1b24; --muted:#6c6877; --line:#cfc9bd;
   --accent:#2a2f6b; --sel:#2a2f6b; --good:#1f9d55; --bad:#d9363e;
-  --c0:#2563d9; --c1:#111111; --c2:#d9363e;
+  --c0:#2563d9; --c1:#111111; --c2:#d9363e; --cj:#ec7a0d;
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
     --bg:#14131a; --panel:#23212c; --ink:#f1eee8; --muted:#a29eb0; --line:#3a3746;
-    --accent:#9aa3ff; --sel:#9aa3ff; --c0:#5aa2ff; --c1:#f4f4f6; --c2:#ff6b6f;
+    --accent:#9aa3ff; --sel:#9aa3ff; --c0:#5aa2ff; --c1:#f4f4f6; --c2:#ff6b6f; --cj:#ff9a2e;
   }
 }
 :root[data-theme="dark"]{
   --bg:#14131a; --panel:#23212c; --ink:#f1eee8; --muted:#a29eb0; --line:#3a3746;
-  --accent:#9aa3ff; --sel:#9aa3ff; --c0:#5aa2ff; --c1:#f4f4f6; --c2:#ff6b6f;
+  --accent:#9aa3ff; --sel:#9aa3ff; --c0:#5aa2ff; --c1:#f4f4f6; --c2:#ff6b6f; --cj:#ff9a2e;
 }
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
@@ -95,6 +95,8 @@ header{flex-direction:column;justify-content:center;gap:10px}
 h1{width:100%;text-align:center;font-size:clamp(1.9rem,5vw,2.7rem);letter-spacing:.02em}
 .stats{justify-content:center}
 .f1 .ray{fill:none}
+.f0 .band{stroke:var(--panel)}
+.sshapes .band{stroke:var(--panel)}
 .k1{filter:none}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .k1{filter:none}}
 :root[data-theme="dark"] .k1{filter:none}
@@ -193,7 +195,7 @@ html,body{height:auto;overflow:auto}
 .shoprow{display:flex;gap:16px;margin:auto 0;padding:24px 0 40px;justify-content:center}
 .shopcard{width:min(42vw,190px);aspect-ratio:19/30;border-radius:20px;background:var(--panel);border:2px solid var(--line);box-shadow:0 14px 30px -14px rgba(0,0,0,.5);display:flex;flex-direction:column;align-items:center;padding:18px 0 0;overflow:hidden}
 .sshapes{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;align-items:center}
-.sshapes svg{width:34%;height:auto;aspect-ratio:1/1}
+.sshapes svg{width:27%;height:auto;aspect-ratio:1/1}
 .sprice{width:100%;padding:12px 0;border-top:1px solid var(--line);font-family:"Roboto Condensed","Arial Narrow",Arial,sans-serif;font-weight:700;font-size:1.5rem;color:var(--ink)}
 #shopCard,#defCard{cursor:pointer;transition:transform .2s,box-shadow .2s,border-color .2s}
 #shopCard:hover,#shopCard:focus-visible,#defCard:hover,#defCard:focus-visible{transform:translateY(-8px) scale(1.04);border-color:var(--accent);box-shadow:0 22px 38px -14px rgba(0,0,0,.6),0 0 0 3px color-mix(in srgb,var(--accent) 35%,transparent)}
@@ -206,6 +208,7 @@ html,body{height:auto;overflow:auto}
   <defs>
     <pattern id="st0" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="1" fill="var(--c0)"/></pattern>
     <pattern id="st1" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="1" fill="var(--c1)"/></pattern>
+    <pattern id="stj" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="1" fill="var(--cj)"/></pattern>
     <pattern id="st2" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="1" fill="var(--c2)"/></pattern>
   </defs>
 </svg>
@@ -236,6 +239,7 @@ html,body{height:auto;overflow:auto}
       <svg viewBox="1 1 48 48" style="fill:var(--c0);stroke:var(--c0);stroke-linejoin:round"><path d="M20.9 6.1 A21 21 0 1 0 43.5 31.5 A17 17 0 0 1 20.9 6.1 Z" style="stroke-width:1.2" transform="translate(3 -1.5)"/></svg>
       <svg viewBox="1 1 48 48" style="fill:var(--c1);stroke:var(--c1);stroke-linejoin:round"><circle cx="25" cy="25" r="12" style="stroke-width:1.2"/><path d="M25 2 L30 8.5 L20 8.5 Z" style="stroke-width:1.2" transform="rotate(0 25 25)"/><path d="M25 2 L30 8.5 L20 8.5 Z" style="stroke-width:1.2" transform="rotate(45 25 25)"/><path d="M25 2 L30 8.5 L20 8.5 Z" style="stroke-width:1.2" transform="rotate(90 25 25)"/><path d="M25 2 L30 8.5 L20 8.5 Z" style="stroke-width:1.2" transform="rotate(135 25 25)"/><path d="M25 2 L30 8.5 L20 8.5 Z" style="stroke-width:1.2" transform="rotate(180 25 25)"/><path d="M25 2 L30 8.5 L20 8.5 Z" style="stroke-width:1.2" transform="rotate(225 25 25)"/><path d="M25 2 L30 8.5 L20 8.5 Z" style="stroke-width:1.2" transform="rotate(270 25 25)"/><path d="M25 2 L30 8.5 L20 8.5 Z" style="stroke-width:1.2" transform="rotate(315 25 25)"/></svg>
       <svg viewBox="1 1 48 48" style="fill:var(--c2);stroke:var(--c2);stroke-linejoin:round"><path d="M25 3 C27 15 35 23 47 25 C35 27 27 35 25 47 C23 35 15 27 3 25 C15 23 23 15 25 3 Z" style="stroke-width:1.2"/></svg>
+      <svg viewBox="1 1 48 48" style="fill:var(--cj);stroke:var(--cj);stroke-linejoin:round"><circle cx="25" cy="25" r="21" style="stroke-width:1.2"/><path class="band" d="M5.2 18Q25 23 44.8 18M5.2 32Q25 37 44.8 32" style="fill:none;stroke-width:1.6"/></svg>
     </div>
     <div class="sprice" id="defLabel">Equipped</div>
   </div>
@@ -244,6 +248,7 @@ html,body{height:auto;overflow:auto}
       <svg viewBox="0 0 50 50" style="fill:var(--c2)"><path d="M25 45C8 31 3 21 3 14 3 8 8 3 14 3c5 0 9 3 11 7 2-4 6-7 11-7 6 0 11 5 11 11 0 7-5 17-22 31z"/></svg>
       <svg viewBox="0 0 50 50" style="fill:var(--c0)"><path d="M25 2 45 25 25 48 5 25z"/></svg>
       <svg viewBox="0 0 50 50" style="fill:var(--c1)"><circle cx="25" cy="14" r="11"/><circle cx="13" cy="31" r="11"/><circle cx="37" cy="31" r="11"/><path d="M25 28 18 48h14z"/></svg>
+      <svg viewBox="1 1 48 48" style="fill:var(--cj);stroke:var(--cj);stroke-linejoin:round"><path d="M25 2C10 16 3 24 3 31 3 37 8 42 14 42 18 42 22 40 24 37 23 42 22 45 19 48L31 48C28 45 27 42 26 37 28 40 32 42 36 42 42 42 47 37 47 31 47 24 40 16 25 2Z" style="stroke-width:1.2"/></svg>
     </div>
     <div class="sprice" id="shopLabel">$4.99</div>
   </div>
@@ -276,7 +281,7 @@ html,body{height:auto;overflow:auto}
 <details class="howto"><summary>How to play</summary>
   <p>Every card has four features: <b>number</b> (1, 2, 3), <b>shape</b> (moon, sun, star), <b>color</b> (blue, white, red) and <b>fill</b> (full, lines, unfilled). A set is three cards where, for each feature, all three cards are the <i>same</i> or all three are <i>different</i>.</p>
   <p>Select three cards. A valid set is removed and replaced from the deck (+3 points). An invalid pick costs 1 point. If you can’t find a set, use Hint (−1) or add three more cards. The game ends when the deck is empty and no sets remain.</p></details>
-  <p style="margin:14px 0 0;font-size:.7rem;color:var(--muted);text-align:center">Build 13</p>
+  <p style="margin:14px 0 0;font-size:.7rem;color:var(--muted);text-align:center">Build 14</p>
 </aside>
 <div class="wrap" id="gameWrap" hidden>
   <button id="backBtn" class="burger back" aria-label="Back to menu"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
@@ -328,6 +333,8 @@ html,body{height:auto;overflow:auto}
     '<path d="M25 2 45 25 25 48 5 25z" style="stroke-width:1.2"/>',
     '<path d="M25 2.5C31 2.5 35.5 7 35.5 12.8 35.5 15.5 34.5 17.8 32.8 19.6 33.8 19.2 35.2 19 36.5 19 42.5 19 47.5 23.7 47.5 29.6 47.5 35.5 42.7 40.2 36.5 40.2 33.3 40.2 30.5 39 28.7 37 28.9 41.5 30.2 45 33 47.5L17 47.5C19.8 45 21.1 41.5 21.3 37 19.5 39 16.7 40.2 13.5 40.2 7.3 40.2 2.5 35.5 2.5 29.6 2.5 23.7 7.5 19 13.5 19 14.8 19 16.2 19.2 17.2 19.6 15.5 17.8 14.5 15.5 14.5 12.8 14.5 7 19 2.5 25 2.5Z" style="stroke-width:1.2"/>'
   ];
+  var JUPITER='<circle cx="25" cy="25" r="21" style="stroke-width:1.2"/><path class="band" d="M5.2 18Q25 23 44.8 18M5.2 32Q25 37 44.8 32" style="fill:none;stroke-width:1.6"/>';
+  var SPADE='<path d="M25 2C10 16 3 24 3 31 3 37 8 42 14 42 18 42 22 40 24 37 23 42 22 45 19 48L31 48C28 45 27 42 26 37 28 40 32 42 36 42 42 42 47 37 47 31 47 24 40 16 25 2Z" style="stroke-width:1.2"/>';
   var suitsOn=false,suitState=(function(){try{return localStorage.getItem('triad-suits')||''}catch(e){return ''}})();
   function suitsEquipped(){return suitState==='on'}
   var NAMES_SUIT=['heart','diamond','club'];
@@ -339,11 +346,12 @@ html,body{height:auto;overflow:auto}
   function makeDeck(){
     var d=[],n,s,c,f;
     for(n=0;n<3;n++)for(s=0;s<3;s++)for(c=0;c<3;c++)for(f=0;f<3;f++)d.push({n:n,s:s,c:c,f:f});
+    for(f=0;f<3;f++)d.push({j:1,n:0,s:0,c:0,f:f});
     for(var i=d.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=d[i];d[i]=d[j];d[j]=t}
     return d;
   }
   function isSet(a,b,c){
-    return ['n','s','c','f'].every(function(k){return (a[k]+b[k]+c[k])%3===0});
+    return (a.j||b.j||c.j?['f']:['n','s','c','f']).every(function(k){return (a[k]+b[k]+c[k])%3===0});
   }
   function findSet(cards){
     for(var i=0;i<cards.length;i++)for(var j=i+1;j<cards.length;j++)for(var k=j+1;k<cards.length;k++){
@@ -354,11 +362,12 @@ html,body{height:auto;overflow:auto}
   function say(t,cls){var m=$('msg');m.textContent=t;m.className=cls||''}
 
   function cardHTML(card){
-    var fill=card.f===0?COLORS[card.c]:card.f===1?'url(#st'+card.c+')':'none';
-    var one='<svg class="k'+card.c+' f'+card.f+'" viewBox="1 1 48 48" aria-hidden="true" fill="'+fill+'" stroke="'+COLORS[card.c]+'" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">'+(suitsOn?SUITS:SHAPES)[card.s]+'</svg>';
+    var col=card.j?'var(--cj)':COLORS[card.c],fill=card.f===0?col:card.f===1?'url(#st'+(card.j?'j':card.c)+')':'none';
+    var one='<svg class="k'+card.c+' f'+card.f+'" viewBox="1 1 48 48" aria-hidden="true" fill="'+fill+'" stroke="'+col+'" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">'+(card.j?(suitsOn?SPADE:JUPITER):(suitsOn?SUITS:SHAPES)[card.s])+'</svg>';
     var out='';for(var i=0;i<=card.n;i++)out+=one;return out;
   }
   function label(card){
+    if(card.j)return 'joker '+(suitsOn?'spade':'Jupiter')+' '+NAMES.f[card.f];
     return NAMES.n[card.n]+' '+NAMES.c[card.c]+' '+NAMES.f[card.f]+' '+(suitsOn?NAMES_SUIT:NAMES.s)[card.s]+(card.n?'s':'');
   }
 
@@ -483,9 +492,10 @@ html,body{height:auto;overflow:auto}
   var mode='offline',infinite=false;
   var FB_CONFIG={apiKey:"AIzaSyB_Hbf3CO9w2dN4zSt0v8YzPnaBCu2mqjY",authDomain:"triadz-d55e3.firebaseapp.com",databaseURL:"https://triadz-d55e3-default-rtdb.firebaseio.com",projectId:"triadz-d55e3",storageBucket:"triadz-d55e3.firebasestorage.app",messagingSenderId:"926468569702",appId:"1:926468569702:web:da858a16d6daec930ccba7"};
   var OL=null,unsub=null,rref=null,odc=null,hb=null,wref=null,uid=(function(){try{var u=sessionStorage.getItem('triad-uid');if(!u){u='u'+Math.random().toString(36).slice(2,8);sessionStorage.setItem('triad-uid',u)}return u}catch(e){return 'u'+Math.random().toString(36).slice(2,8)}})();
-  function cid(c){return c.n*27+c.s*9+c.c*3+c.f}
-  function dec(i){return{n:Math.floor(i/27),s:Math.floor(i/9)%3,c:Math.floor(i/3)%3,f:i%3}}
-  function adv(st){var b=st.board||[];while(!findSet(b.map(dec))&&st.next<81){for(var i=0;i<3;i++)b.push(st.deck[st.next++])}st.board=b;return st}
+  var TOTAL=84;
+  function cid(c){return c.j?81+c.f:c.n*27+c.s*9+c.c*3+c.f}
+  function dec(i){if(i>=81)return{j:1,n:0,s:0,c:0,f:i-81};return{n:Math.floor(i/27),s:Math.floor(i/9)%3,c:Math.floor(i/3)%3,f:i%3}}
+  function adv(st){var b=st.board||[];while(!findSet(b.map(dec))&&st.next<TOTAL){for(var i=0;i<3;i++)b.push(st.deck[st.next++])}st.board=b;return st}
   function leaveQueue(){
     clearInterval(hb);
     if(odc){odc.cancel();odc=null}
@@ -532,7 +542,7 @@ html,body{height:auto;overflow:auto}
       var app=m[0].initializeApp(FB_CONFIG);OL=Object.assign({},m[1]);OL.db=OL.getDatabase(app);return OL;
     });
   }
-  var BUILD=13,roomCode=null,oppSel=[],lastKey='',claiming=false,oppSeen=false,oppGone=false;
+  var BUILD=14,roomCode=null,oppSel=[],lastKey='',claiming=false,oppSeen=false,oppGone=false;
   function pushSel(){
     if(mode!=='online'||!OL||!roomCode)return;
     var ids=selected.map(function(i){return board[i]?cid(board[i]):null}).filter(function(x){return x!==null});
@@ -566,7 +576,7 @@ html,body{height:auto;overflow:auto}
       $('verWarn').hidden=!(oid&&!(st.build&&st.build[oid]===BUILD));
       if(st.forced){var fw=st.forced===uid;locked=true;selected=[];oppSel=[];applyOpp();say(fw?'Test: you win':'Test: you lose',fw?'good':'bad');showResult(fw?'win':'lose');return}
       if(oppGone){oppSel=[];applyOpp();return}
-      if(oid&&((st.left&&st.left[oid])||(oppSeen&&!pres[oid]))&&!(!findSet(st.board.map(dec))&&st.next>=81)){
+      if(oid&&((st.left&&st.left[oid])||(oppSeen&&!pres[oid]))&&!(!findSet(st.board.map(dec))&&st.next>=TOTAL)){
         oppGone=true;locked=true;selected=[];oppSel=[];render();say('Player disconnected','bad');showResult('dc');return;
       }
       var eqn=Object.keys(st.equip||{}).filter(function(k){return st.equip[k]}).length;
@@ -574,14 +584,14 @@ html,body{height:auto;overflow:auto}
       var key=st.board.join(',')+'|'+np+'|'+JSON.stringify(sc);
       if(key===lastKey){applyOpp();return}
       lastKey=key;hideResult();
-      board=st.board.map(dec);deck=new Array(Math.max(0,81-st.next));
+      board=st.board.map(dec);deck=new Array(Math.max(0,TOTAL-st.next));
       var had=selected.length>0;selected=[];if(had&&!claiming)pushSel();
       sets=sc[uid]||0;locked=wait;$('gameWrap').classList.toggle('waiting',wait);$('board').style.visibility=wait?'hidden':'';if(!wait){if(odc){odc.cancel();odc=null}clearInterval(hb)}
       var ok=Object.keys(nm).filter(function(k){return k!==uid})[0];
       $('youName').textContent=(nm[uid]||myName||'You')+' (You)';$('youSets').textContent=sc[uid]||0;
       $('oppName').textContent=ok?nm[ok]:'Opponent';$('oppSets').textContent=ok?(sc[ok]||0):0;
       render();
-      if(wait)say('Searching for an opponent… the game starts as soon as someone joins.');else if(!findSet(board)&&st.next>=81){var my=sc[uid]||0,best=0;Object.keys(sc).forEach(function(k){if(k!==uid)best=Math.max(best,sc[k])});say(my>best?'Game over – you won!':my<best?'Game over – you lost.':'Game over – it\u2019s a tie!','good');showResult(my>best?'win':my<best?'lose':'tie')}
+      if(wait)say('Searching for an opponent… the game starts as soon as someone joins.');else if(!findSet(board)&&st.next>=TOTAL){var my=sc[uid]||0,best=0;Object.keys(sc).forEach(function(k){if(k!==uid)best=Math.max(best,sc[k])});say(my>best?'Game over – you won!':my<best?'Game over – you lost.':'Game over – it\u2019s a tie!','good');showResult(my>best?'win':my<best?'lose':'tie')}
       else say('Matched with '+(Object.keys(nm).filter(function(k){return k!==uid}).map(function(k){return nm[k]})[0]||'a player')+'! First to find a set scores it.');
     });
   }
@@ -614,7 +624,7 @@ html,body{height:auto;overflow:auto}
       if(!st||!st.board)return st;
       for(var k=0;k<3;k++)if(st.board[idx[k]]!==ids[k])return;
       var b=st.board.slice();
-      if(b.length<=12&&st.next+3<=81){idx.forEach(function(i){b[i]=st.deck[st.next++]})}
+      if(b.length<=12&&st.next+3<=TOTAL){idx.forEach(function(i){b[i]=st.deck[st.next++]})}
       else{idx.slice().sort(function(a,c){return c-a}).forEach(function(i){b.splice(i,1)})}
       if(st.sel)delete st.sel[uid];st.board=b;adv(st);st.scores=st.scores||{};st.scores[uid]=(st.scores[uid]||0)+1;return st;
     },{applyLocally:false}).then(function(r){
