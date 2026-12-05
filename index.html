@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Triadz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20512%20512%22%3E%3Crect%20width=%22512%22%20height=%22512%22%20rx=%22112%22%20fill=%22%2314131a%22/%3E%3Cg%20fill=%22%235aa2ff%22%20stroke=%22%235aa2ff%22%20stroke-width=%221.2%22%20stroke-linejoin=%22round%22%20transform=%22translate%2862%2062%29%20scale%283.6%29%22%3E%3Cpath%20d=%22M20.9%206.1%20A21%2021%200%201%200%2043.5%2031.5%20A17%2017%200%200%201%2020.9%206.1%20Z%22%20transform=%22translate%283%20-1.5%29%22/%3E%3C/g%3E%3Cg%20fill=%22%23f4f4f6%22%20stroke=%22%23f4f4f6%22%20stroke-width=%221.2%22%20stroke-linejoin=%22round%22%20transform=%22translate%28270%2062%29%20scale%283.6%29%22%3E%3Ccircle%20cx=%2225%22%20cy=%2225%22%20r=%2212%22/%3E%3Cpath%20d=%22M25%202%20L30%208.5%20L20%208.5%20Z%22%20transform=%22rotate%280%2025%2025%29%22/%3E%3Cpath%20d=%22M25%202%20L30%208.5%20L20%208.5%20Z%22%20transform=%22rotate%2845%2025%2025%29%22/%3E%3Cpath%20d=%22M25%202%20L30%208.5%20L20%208.5%20Z%22%20transform=%22rotate%2890%2025%2025%29%22/%3E%3Cpath%20d=%22M25%202%20L30%208.5%20L20%208.5%20Z%22%20transform=%22rotate%28135%2025%2025%29%22/%3E%3Cpath%20d=%22M25%202%20L30%208.5%20L20%208.5%20Z%22%20transform=%22rotate%28180%2025%2025%29%22/%3E%3Cpath%20d=%22M25%202%20L30%208.5%20L20%208.5%20Z%22%20transform=%22rotate%28225%2025%2025%29%22/%3E%3Cpath%20d=%22M25%202%20L30%208.5%20L20%208.5%20Z%22%20transform=%22rotate%28270%2025%2025%29%22/%3E%3Cpath%20d=%22M25%202%20L30%208.5%20L20%208.5%20Z%22%20transform=%22rotate%28315%2025%2025%29%22/%3E%3C/g%3E%3Cg%20fill=%22%23ff6b6f%22%20stroke=%22%23ff6b6f%22%20stroke-width=%221.2%22%20stroke-linejoin=%22round%22%20transform=%22translate%28166%20248%29%20scale%283.6%29%22%3E%3Cpath%20d=%22M25%203%20C27%2015%2035%2023%2047%2025%20C35%2027%2027%2035%2025%2047%20C23%2035%2015%2027%203%2025%20C15%2023%2023%2015%2025%203%20Z%22/%3E%3C/g%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta property="og:title" content="Triadz">
@@ -177,7 +180,7 @@ html,body{height:auto;overflow:auto}
 #result{position:fixed;inset:0;z-index:25;display:flex;align-items:center;justify-content:center;background:rgba(10,10,16,.55);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
 #result[hidden]{display:none}
 .rbox{text-align:center;padding:0 16px}
-#resTxt{margin:0 0 26px;font-family:Georgia,"Times New Roman",serif;font-size:clamp(3rem,13vw,6.5rem);line-height:1;color:var(--ink);text-shadow:0 4px 24px rgba(0,0,0,.5)}
+#resTxt{margin:0 0 26px;font-family:"Roboto Condensed","Arial Narrow",Arial,sans-serif;font-weight:700;font-size:clamp(3.2rem,14vw,7rem);line-height:1;color:var(--ink);text-shadow:0 4px 24px rgba(0,0,0,.5)}
 #resTxt.won{color:var(--good)} #resTxt.lost{color:var(--bad)}
 .rbtns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
 .rbtns .btn{min-width:150px;padding:14px 22px;font-size:1.05rem}
@@ -239,7 +242,7 @@ html,body{height:auto;overflow:auto}
 <details class="howto"><summary>How to play</summary>
   <p>Every card has four features: <b>number</b> (1, 2, 3), <b>shape</b> (moon, sun, star), <b>color</b> (blue, white, red) and <b>fill</b> (full, lines, unfilled). A set is three cards where, for each feature, all three cards are the <i>same</i> or all three are <i>different</i>.</p>
   <p>Select three cards. A valid set is removed and replaced from the deck (+3 points). An invalid pick costs 1 point. If you can’t find a set, use Hint (−1) or add three more cards. The game ends when the deck is empty and no sets remain.</p></details>
-  <p style="margin:14px 0 0;font-size:.7rem;color:var(--muted);text-align:center">Build 9</p>
+  <p style="margin:14px 0 0;font-size:.7rem;color:var(--muted);text-align:center">Build 10</p>
 </aside>
 <div class="wrap" id="gameWrap" hidden>
   <button id="backBtn" class="burger back" aria-label="Back to menu"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
@@ -487,7 +490,7 @@ html,body{height:auto;overflow:auto}
       var app=m[0].initializeApp(FB_CONFIG);OL=Object.assign({},m[1]);OL.db=OL.getDatabase(app);return OL;
     });
   }
-  var BUILD=9,roomCode=null,oppSel=[],lastKey='',claiming=false,oppSeen=false,oppGone=false;
+  var BUILD=10,roomCode=null,oppSel=[],lastKey='',claiming=false,oppSeen=false,oppGone=false;
   function pushSel(){
     if(mode!=='online'||!OL||!roomCode)return;
     var ids=selected.map(function(i){return board[i]?cid(board[i]):null}).filter(function(x){return x!==null});
