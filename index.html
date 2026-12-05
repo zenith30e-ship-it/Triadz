@@ -685,12 +685,15 @@ html,body{height:auto;overflow:auto}
   }
   function initAuth(){
     if(!FB_CONFIG){authNote('Accounts aren’t set up yet.');$('auth').classList.remove('booting');return}
-    var resolved=false;
-    setTimeout(function(){if(!resolved)$('auth').classList.remove('booting')},4000);
+    var resolved=false,hint=false;
+    try{hint=localStorage.getItem('triad-in')==='1'}catch(e){}
+    if(!hint)$('auth').classList.remove('booting');
+    setTimeout(function(){if(!resolved)$('auth').classList.remove('booting')},20000);
     loadAuth().then(function(){
       AU.onAuthStateChanged(AU.auth,function(u){
         resolved=true;
         $('burger').hidden=!u;
+        try{localStorage.setItem('triad-in',u?'1':'0')}catch(e){}
         if(u){
           $('auth').classList.add('booting');
           checkProfile(u);
