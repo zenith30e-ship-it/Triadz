@@ -281,8 +281,11 @@ html,body{height:auto;overflow:auto}
   
 <details class="howto"><summary>How to play</summary>
   <p>Every card has four features: <b>number</b> (1, 2, 3), <b>shape</b> (moon, sun, star), <b>color</b> (blue, white, red) and <b>fill</b> (full, lines, unfilled). A set is three cards where, for each feature, all three cards are the <i>same</i> or all three are <i>different</i>.</p>
-  <p>Select three cards. A valid set is removed and replaced from the deck (+3 points). An invalid pick costs 1 point. If you can’t find a set, use Hint (−1) or add three more cards. The game ends when the deck is empty and no sets remain.</p></details>
-  <p style="margin:14px 0 0;font-size:.7rem;color:var(--muted);text-align:center">Build 21</p>
+  <p><b>Jokers:</b> the orange card (a planet, or a spade in the Suits set) is a joker. It can stand in for any shape, color and number, and only its fill has to fit. Two cards plus a joker make a set when the three fills are all the same or all different. There are only three jokers, one for each fill.</p>
+  <p><b>Offline:</b> select three cards. A valid set is removed and replaced from the deck. Stuck? Press Hint to highlight two cards from a set, or add three more cards (up to 21 on the board). The game ends when the deck is empty and no sets remain. Infinite never ends: when the deck runs out it is reshuffled and your set count keeps going.</p>
+  <p><b>Online:</b> you are matched with a random player and you both race on the same board. The first player to select a valid set takes it. You can see the cards your opponent is selecting in red. When the deck runs out, whoever found more sets wins.</p>
+  <p><b>Customization:</b> pick the card set you play with. If only one of you has the Suits set equipped, each online game has a 50% chance of using it. If both do, it is always used.</p></details>
+  <p style="margin:14px 0 0;font-size:.7rem;color:var(--muted);text-align:center">Build 22</p>
 </aside>
 <div class="wrap" id="gameWrap" hidden>
   <button id="backBtn" class="burger back" aria-label="Back to menu"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
@@ -543,7 +546,7 @@ html,body{height:auto;overflow:auto}
       var app=m[0].initializeApp(FB_CONFIG);OL=Object.assign({},m[1]);OL.db=OL.getDatabase(app);return OL;
     });
   }
-  var BUILD=21,roomCode=null,oppSel=[],lastKey='',claiming=false,oppSeen=false,oppGone=false;
+  var BUILD=22,roomCode=null,oppSel=[],lastKey='',claiming=false,oppSeen=false,oppGone=false;
   function pushSel(){
     if(mode!=='online'||!OL||!roomCode)return;
     var ids=selected.map(function(i){return board[i]?cid(board[i]):null}).filter(function(x){return x!==null});
