@@ -228,7 +228,7 @@ html,body{height:auto;overflow:auto}
 <details class="howto"><summary>How to play</summary>
   <p>Every card has four features: <b>number</b> (1, 2, 3), <b>shape</b> (moon, sun, star), <b>color</b> (blue, white, red) and <b>fill</b> (full, lines, unfilled). A set is three cards where, for each feature, all three cards are the <i>same</i> or all three are <i>different</i>.</p>
   <p>Select three cards. A valid set is removed and replaced from the deck (+3 points). An invalid pick costs 1 point. If you can’t find a set, use Hint (−1) or add three more cards. The game ends when the deck is empty and no sets remain.</p></details>
-  <p style="margin:14px 0 0;font-size:.7rem;color:var(--muted);text-align:center">Build 4</p>
+  <p style="margin:14px 0 0;font-size:.7rem;color:var(--muted);text-align:center">Build 5</p>
 </aside>
 <div class="wrap" id="gameWrap" hidden>
   <button id="backBtn" class="burger back" aria-label="Back to menu"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
@@ -503,7 +503,7 @@ html,body{height:auto;overflow:auto}
       var oid=Object.keys(nm).filter(function(k){return k!==uid})[0],pres=st.presence||{};
       if(oid&&pres[oid])oppSeen=true;
       if(oppGone){oppSel=[];applyOpp();return}
-      if(oppSeen&&oid&&!pres[oid]&&!(!findSet(st.board.map(dec))&&st.next>=81)){
+      if(oid&&((st.left&&st.left[oid])||(oppSeen&&!pres[oid]))&&!(!findSet(st.board.map(dec))&&st.next>=81)){
         oppGone=true;locked=true;selected=[];oppSel=[];render();say('Player disconnected','bad');return;
       }
       var key=st.board.join(',')+'|'+np+'|'+JSON.stringify(sc);
@@ -615,7 +615,7 @@ html,body{height:auto;overflow:auto}
   }
   function toMenu(){
     clearInterval(timer);onlineBusy=false;
-    if(mode==='online'){selected=[];pushSel();try{if(OL&&roomCode){OL.remove(OL.ref(OL.db,'rooms/'+roomCode+'/presence/'+uid));OL.remove(OL.ref(OL.db,'rooms/'+roomCode+'/sel/'+uid))}}catch(e){}}
+    if(mode==='online'){selected=[];pushSel();try{if(OL&&roomCode){OL.set(OL.ref(OL.db,'rooms/'+roomCode+'/left/'+uid),true);OL.remove(OL.ref(OL.db,'rooms/'+roomCode+'/presence/'+uid));OL.remove(OL.ref(OL.db,'rooms/'+roomCode+'/sel/'+uid))}}catch(e){}}
     leaveQueue();$('board').style.visibility='';if(unsub){unsub();unsub=null}lastKey='';$('gameWrap').classList.remove('online');$('gameWrap').classList.remove('waiting');$('gameWrap').hidden=true;$('menu').hidden=false;$('onlinePanel').hidden=true;$('settings').hidden=true;
     $('burger').setAttribute('aria-expanded','false');$('menuNote').textContent='';
   }
