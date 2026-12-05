@@ -228,7 +228,7 @@ html,body{height:auto;overflow:auto}
 <details class="howto"><summary>How to play</summary>
   <p>Every card has four features: <b>number</b> (1, 2, 3), <b>shape</b> (moon, sun, star), <b>color</b> (blue, white, red) and <b>fill</b> (full, lines, unfilled). A set is three cards where, for each feature, all three cards are the <i>same</i> or all three are <i>different</i>.</p>
   <p>Select three cards. A valid set is removed and replaced from the deck (+3 points). An invalid pick costs 1 point. If you can’t find a set, use Hint (−1) or add three more cards. The game ends when the deck is empty and no sets remain.</p></details>
-  <p style="margin:14px 0 0;font-size:.7rem;color:var(--muted);text-align:center">Build 3</p>
+  <p style="margin:14px 0 0;font-size:.7rem;color:var(--muted);text-align:center">Build 4</p>
 </aside>
 <div class="wrap" id="gameWrap" hidden>
   <button id="backBtn" class="burger back" aria-label="Back to menu"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
@@ -473,7 +473,7 @@ html,body{height:auto;overflow:auto}
       var app=m[0].initializeApp(FB_CONFIG);OL=Object.assign({},m[1]);OL.db=OL.getDatabase(app);return OL;
     });
   }
-  var roomCode=null,oppSel=[],lastKey='',claiming=false;
+  var roomCode=null,oppSel=[],lastKey='',claiming=false,oppSeen=false,oppGone=false;
   function pushSel(){
     if(mode!=='online'||!OL||!roomCode)return;
     var ids=selected.map(function(i){return board[i]?cid(board[i]):null}).filter(function(x){return x!==null});
@@ -488,7 +488,8 @@ html,body{height:auto;overflow:auto}
     }
   }
   function enterRoom(code){
-    rref=OL.ref(OL.db,'rooms/'+code);roomCode=code;lastKey='';oppSel=[];claiming=false;
+    rref=OL.ref(OL.db,'rooms/'+code);roomCode=code;lastKey='';oppSel=[];claiming=false;oppSeen=false;oppGone=false;
+    try{var pr=OL.ref(OL.db,'rooms/'+code+'/presence/'+uid),sr=OL.ref(OL.db,'rooms/'+code+'/sel/'+uid);OL.onDisconnect(pr).remove();OL.onDisconnect(sr).remove();OL.set(pr,true)}catch(e){}
     mode='online';
     $('board').innerHTML='';$('board').style.visibility='hidden';
     $('gameWrap').classList.remove('puz');$('gameWrap').classList.add('online');$('gameWrap').classList.add('waiting');
@@ -499,6 +500,12 @@ html,body{height:auto;overflow:auto}
       var sc=st.scores||{},nm=st.names||{};
       oppSel=[];Object.keys(st.sel||{}).forEach(function(k){if(k===uid)return;var a=st.sel[k];if(a)oppSel=oppSel.concat(Array.isArray(a)?a:Object.keys(a).map(function(x){return a[x]}))});
       var np=Object.keys(nm).length,wait=np<2;
+      var oid=Object.keys(nm).filter(function(k){return k!==uid})[0],pres=st.presence||{};
+      if(oid&&pres[oid])oppSeen=true;
+      if(oppGone){oppSel=[];applyOpp();return}
+      if(oppSeen&&oid&&!pres[oid]&&!(!findSet(st.board.map(dec))&&st.next>=81)){
+        oppGone=true;locked=true;selected=[];oppSel=[];render();say('Player disconnected','bad');return;
+      }
       var key=st.board.join(',')+'|'+np+'|'+JSON.stringify(sc);
       if(key===lastKey){applyOpp();return}
       lastKey=key;
@@ -548,7 +555,7 @@ html,body{height:auto;overflow:auto}
     },{applyLocally:false}).then(function(r){
       clearTimeout(wd);claiming=false;
       if(!r.committed){say('Too slow, someone else got it first.','bad');selected=[];locked=false;render();pushSel()}
-      else say('Set found!','good');
+      else if(!oppGone)say('Set found!','good');
     }).catch(function(e){clearTimeout(wd);claiming=false;selected=[];locked=false;render();pushSel();say('Could not save the set ('+((e&&(e.code||e.message))||'error')+').','bad')});
   }
   function fit(){
@@ -608,7 +615,7 @@ html,body{height:auto;overflow:auto}
   }
   function toMenu(){
     clearInterval(timer);onlineBusy=false;
-    if(mode==='online'){selected=[];pushSel()}
+    if(mode==='online'){selected=[];pushSel();try{if(OL&&roomCode){OL.remove(OL.ref(OL.db,'rooms/'+roomCode+'/presence/'+uid));OL.remove(OL.ref(OL.db,'rooms/'+roomCode+'/sel/'+uid))}}catch(e){}}
     leaveQueue();$('board').style.visibility='';if(unsub){unsub();unsub=null}lastKey='';$('gameWrap').classList.remove('online');$('gameWrap').classList.remove('waiting');$('gameWrap').hidden=true;$('menu').hidden=false;$('onlinePanel').hidden=true;$('settings').hidden=true;
     $('burger').setAttribute('aria-expanded','false');$('menuNote').textContent='';
   }
