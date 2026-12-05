@@ -193,6 +193,10 @@ html,body{height:auto;overflow:auto}
 .sshapes{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;align-items:center}
 .sshapes svg{width:58px;height:58px}
 .sprice{width:100%;padding:12px 0;border-top:1px solid var(--line);font-family:"Roboto Condensed","Arial Narrow",Arial,sans-serif;font-weight:700;font-size:1.5rem;color:var(--ink)}
+#shopCard{cursor:pointer;transition:transform .2s,box-shadow .2s,border-color .2s}
+#shopCard:hover,#shopCard:focus-visible{transform:translateY(-8px) scale(1.04);border-color:var(--accent);box-shadow:0 22px 38px -14px rgba(0,0,0,.6),0 0 0 3px color-mix(in srgb,var(--accent) 35%,transparent)}
+#shopCard.on{border-color:var(--good)}
+#shopCard.on .sprice{color:var(--good)}
 </style>
 </head>
 <body>
@@ -224,13 +228,13 @@ html,body{height:auto;overflow:auto}
 <div id="shop" class="menu" hidden>
   <button id="shopBack" class="burger back" aria-label="Back to menu"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
   <h1 class="logo">Triadz</h1>
-  <div class="shopcard" aria-label="Suits card set, $4.99">
+  <div class="shopcard" id="shopCard" role="button" tabindex="0" aria-label="Suits card set, $4.99">
     <div class="sshapes">
       <svg viewBox="0 0 50 50" style="fill:var(--c2)"><path d="M25 45C8 31 3 21 3 14 3 8 8 3 14 3c5 0 9 3 11 7 2-4 6-7 11-7 6 0 11 5 11 11 0 7-5 17-22 31z"/></svg>
       <svg viewBox="0 0 50 50" style="fill:var(--c0)"><path d="M25 2 45 25 25 48 5 25z"/></svg>
       <svg viewBox="0 0 50 50" style="fill:var(--c1)"><circle cx="25" cy="14" r="11"/><circle cx="13" cy="31" r="11"/><circle cx="37" cy="31" r="11"/><path d="M25 28 18 48h14z"/></svg>
     </div>
-    <div class="sprice">$4.99</div>
+    <div class="sprice" id="shopLabel">$4.99</div>
   </div>
 </div>
 <div id="menu" class="menu" hidden>
@@ -260,7 +264,7 @@ html,body{height:auto;overflow:auto}
 <details class="howto"><summary>How to play</summary>
   <p>Every card has four features: <b>number</b> (1, 2, 3), <b>shape</b> (moon, sun, star), <b>color</b> (blue, white, red) and <b>fill</b> (full, lines, unfilled). A set is three cards where, for each feature, all three cards are the <i>same</i> or all three are <i>different</i>.</p>
   <p>Select three cards. A valid set is removed and replaced from the deck (+3 points). An invalid pick costs 1 point. If you can’t find a set, use Hint (−1) or add three more cards. The game ends when the deck is empty and no sets remain.</p></details>
-  <p style="margin:14px 0 0;font-size:.7rem;color:var(--muted);text-align:center">Build 11</p>
+  <p style="margin:14px 0 0;font-size:.7rem;color:var(--muted);text-align:center">Build 12</p>
 </aside>
 <div class="wrap" id="gameWrap" hidden>
   <button id="backBtn" class="burger back" aria-label="Back to menu"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
@@ -307,6 +311,14 @@ html,body{height:auto;overflow:auto}
     (function(){var s='<circle cx="25" cy="25" r="12" style="stroke-width:1.2"/>';for(var k=0;k<8;k++)s+='<path class="ray" d="M25 2 L30 8.5 L20 8.5 Z" style="stroke-width:1.2" transform="rotate('+(k*45)+' 25 25)"/>';return s})(),
     '<path d="M25 3 C27 15 35 23 47 25 C35 27 27 35 25 47 C23 35 15 27 3 25 C15 23 23 15 25 3 Z" style="stroke-width:1.2"/>'
   ];
+  var SUITS=[
+    '<path d="M25 45C8 31 3 21 3 14 3 8 8 3 14 3c5 0 9 3 11 7 2-4 6-7 11-7 6 0 11 5 11 11 0 7-5 17-22 31z" style="stroke-width:1.2"/>',
+    '<path d="M25 2 45 25 25 48 5 25z" style="stroke-width:1.2"/>',
+    '<path d="M25 2.5C31 2.5 35.5 7 35.5 12.8 35.5 15.5 34.5 17.8 32.8 19.6 33.8 19.2 35.2 19 36.5 19 42.5 19 47.5 23.7 47.5 29.6 47.5 35.5 42.7 40.2 36.5 40.2 33.3 40.2 30.5 39 28.7 37 28.9 41.5 30.2 45 33 47.5L17 47.5C19.8 45 21.1 41.5 21.3 37 19.5 39 16.7 40.2 13.5 40.2 7.3 40.2 2.5 35.5 2.5 29.6 2.5 23.7 7.5 19 13.5 19 14.8 19 16.2 19.2 17.2 19.6 15.5 17.8 14.5 15.5 14.5 12.8 14.5 7 19 2.5 25 2.5Z" style="stroke-width:1.2"/>'
+  ];
+  var suitsOn=false,suitState=(function(){try{return localStorage.getItem('triad-suits')||''}catch(e){return ''}})();
+  function suitsEquipped(){return suitState==='on'}
+  var NAMES_SUIT=['heart','diamond','club'];
   var NAMES={n:['one','two','three'],s:['moon','sun','star'],c:['blue','white','red'],f:['full','lines','unfilled']};
 
   var deck,board,selected,sets,score,startT,timer,locked,hintShown;
@@ -331,11 +343,11 @@ html,body{height:auto;overflow:auto}
 
   function cardHTML(card){
     var fill=card.f===0?COLORS[card.c]:card.f===1?'url(#st'+card.c+')':'none';
-    var one='<svg class="k'+card.c+' f'+card.f+'" viewBox="1 1 48 48" aria-hidden="true" fill="'+fill+'" stroke="'+COLORS[card.c]+'" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">'+SHAPES[card.s]+'</svg>';
+    var one='<svg class="k'+card.c+' f'+card.f+'" viewBox="1 1 48 48" aria-hidden="true" fill="'+fill+'" stroke="'+COLORS[card.c]+'" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">'+(suitsOn?SUITS:SHAPES)[card.s]+'</svg>';
     var out='';for(var i=0;i<=card.n;i++)out+=one;return out;
   }
   function label(card){
-    return NAMES.n[card.n]+' '+NAMES.c[card.c]+' '+NAMES.f[card.f]+' '+NAMES.s[card.s]+(card.n?'s':'');
+    return NAMES.n[card.n]+' '+NAMES.c[card.c]+' '+NAMES.f[card.f]+' '+(suitsOn?NAMES_SUIT:NAMES.s)[card.s]+(card.n?'s':'');
   }
 
   function render(fresh){
@@ -470,8 +482,8 @@ html,body{height:auto;overflow:auto}
   function findMatch(){
     var name=$('nameIn').value.trim()||'Player',code='',L='ABCDEFGHJKLMNPQRSTUVWXYZ',claimed=null;
     for(var i=0;i<6;i++)code+=L[Math.floor(Math.random()*L.length)];
-    var d=makeDeck().map(cid),st={deck:d,next:12,board:d.slice(0,12),names:{}};
-    st.names[uid]=name;adv(st);
+    var d=makeDeck().map(cid),st={deck:d,next:12,board:d.slice(0,12),names:{},equip:{},seed:Math.random()};
+    st.names[uid]=name;st.equip[uid]=suitsEquipped();adv(st);
     wref=OL.ref(OL.db,'matchmaking/waiting');
     onlineNote('Searching for an opponent…');
     OL.set(OL.ref(OL.db,'rooms/'+code),st).then(function(){
@@ -483,7 +495,7 @@ html,body{height:auto;overflow:auto}
     }).then(function(){
       if(claimed){
         OL.remove(OL.ref(OL.db,'rooms/'+code));
-        return OL.set(OL.ref(OL.db,'rooms/'+claimed.room+'/build/'+uid),BUILD).then(function(){return OL.set(OL.ref(OL.db,'rooms/'+claimed.room+'/names/'+uid),name)}).then(function(){enterRoom(claimed.room)});
+        return OL.set(OL.ref(OL.db,'rooms/'+claimed.room+'/build/'+uid),BUILD).then(function(){return OL.set(OL.ref(OL.db,'rooms/'+claimed.room+'/equip/'+uid),suitsEquipped())}).then(function(){return OL.set(OL.ref(OL.db,'rooms/'+claimed.room+'/names/'+uid),name)}).then(function(){enterRoom(claimed.room)});
       }
       odc=OL.onDisconnect(wref);odc.remove();
       hb=setInterval(function(){OL.runTransaction(wref,function(cur){if(cur&&cur.uid===uid){cur.ts=Date.now()}return cur})},10000);
@@ -508,7 +520,7 @@ html,body{height:auto;overflow:auto}
       var app=m[0].initializeApp(FB_CONFIG);OL=Object.assign({},m[1]);OL.db=OL.getDatabase(app);return OL;
     });
   }
-  var BUILD=11,roomCode=null,oppSel=[],lastKey='',claiming=false,oppSeen=false,oppGone=false;
+  var BUILD=12,roomCode=null,oppSel=[],lastKey='',claiming=false,oppSeen=false,oppGone=false;
   function pushSel(){
     if(mode!=='online'||!OL||!roomCode)return;
     var ids=selected.map(function(i){return board[i]?cid(board[i]):null}).filter(function(x){return x!==null});
@@ -545,6 +557,8 @@ html,body{height:auto;overflow:auto}
       if(oid&&((st.left&&st.left[oid])||(oppSeen&&!pres[oid]))&&!(!findSet(st.board.map(dec))&&st.next>=81)){
         oppGone=true;locked=true;selected=[];oppSel=[];render();say('Player disconnected','bad');showResult('dc');return;
       }
+      var eqn=Object.keys(st.equip||{}).filter(function(k){return st.equip[k]}).length;
+      suitsOn=np>=2&&(eqn>=2||(eqn===1&&(st.seed||0)<0.5));
       var key=st.board.join(',')+'|'+np+'|'+JSON.stringify(sc);
       if(key===lastKey){applyOpp();return}
       lastKey=key;hideResult();
@@ -638,7 +652,7 @@ html,body{height:auto;overflow:auto}
     render([0,1,2,3,4,5,6,7,8]);
   }
   function startMode(m){
-    mode=m;$('board').style.visibility='';$('gameWrap').classList.remove('online');$('infBtn').classList.toggle('primary',infinite&&m==='offline');$('newBtn').classList.toggle('primary',!(infinite&&m==='offline'));
+    mode=m;suitsOn=suitsEquipped();$('board').style.visibility='';$('gameWrap').classList.remove('online');$('infBtn').classList.toggle('primary',infinite&&m==='offline');$('newBtn').classList.toggle('primary',!(infinite&&m==='offline'));
     $('menu').hidden=true;$('gameWrap').hidden=false;
     $('gameWrap').classList.toggle('puz',m==='puzzles');
     $('over').style.display='none';
@@ -671,6 +685,10 @@ html,body{height:auto;overflow:auto}
   
   
   $('backBtn').addEventListener('click',toMenu);
+  function paintShop(){var c=$('shopCard'),l=$('shopLabel');c.classList.toggle('on',suitState==='on');l.textContent=suitState==='on'?'Equipped':suitState==='owned'?'Unequipped':'$4.99'}
+  $('shopCard').addEventListener('click',function(){suitState=suitState===''?'owned':suitState==='owned'?'on':'owned';try{localStorage.setItem('triad-suits',suitState)}catch(e){}paintShop()});
+  $('shopCard').addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();$('shopCard').click()}});
+  paintShop();
   $('shopBtn').addEventListener('click',function(){$('menu').hidden=true;$('shop').hidden=false});
   $('shopBack').addEventListener('click',function(){$('shop').hidden=true;$('menu').hidden=false});
   $('testWin').addEventListener('click',function(){if(OL&&roomCode)OL.set(OL.ref(OL.db,'rooms/'+roomCode+'/forced'),uid)});
