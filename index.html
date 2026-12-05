@@ -174,6 +174,13 @@ html,body{height:auto;overflow:auto}
 .howto summary::-webkit-details-marker{display:none}
 .howto[open] summary{margin-bottom:12px}
 #auth,#nameStep,#menu{justify-content:flex-start;padding-top:clamp(80px,28vh,260px);padding-top:clamp(80px,28dvh,260px)}
+#result{position:fixed;inset:0;z-index:25;display:flex;align-items:center;justify-content:center;background:rgba(10,10,16,.55);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+#result[hidden]{display:none}
+.rbox{text-align:center;padding:0 16px}
+#resTxt{margin:0 0 26px;font-family:Georgia,"Times New Roman",serif;font-size:clamp(3rem,13vw,6.5rem);line-height:1;color:var(--ink);text-shadow:0 4px 24px rgba(0,0,0,.5)}
+#resTxt.won{color:var(--good)} #resTxt.lost{color:var(--bad)}
+.rbtns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.rbtns .btn{min-width:150px;padding:14px 22px;font-size:1.05rem}
 </style>
 </head>
 <body>
@@ -228,7 +235,7 @@ html,body{height:auto;overflow:auto}
 <details class="howto"><summary>How to play</summary>
   <p>Every card has four features: <b>number</b> (1, 2, 3), <b>shape</b> (moon, sun, star), <b>color</b> (blue, white, red) and <b>fill</b> (full, lines, unfilled). A set is three cards where, for each feature, all three cards are the <i>same</i> or all three are <i>different</i>.</p>
   <p>Select three cards. A valid set is removed and replaced from the deck (+3 points). An invalid pick costs 1 point. If you can’t find a set, use Hint (−1) or add three more cards. The game ends when the deck is empty and no sets remain.</p></details>
-  <p style="margin:14px 0 0;font-size:.7rem;color:var(--muted);text-align:center">Build 5</p>
+  <p style="margin:14px 0 0;font-size:.7rem;color:var(--muted);text-align:center">Build 6</p>
 </aside>
 <div class="wrap" id="gameWrap" hidden>
   <button id="backBtn" class="burger back" aria-label="Back to menu"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
@@ -248,6 +255,7 @@ html,body{height:auto;overflow:auto}
   <div id="msg" role="status" aria-live="polite">Pick three cards that form a set.</div>
   <div id="board"></div>
   <div id="over"></div>
+  <div id="result" hidden><div class="rbox"><h2 id="resTxt"></h2><div class="rbtns"><button class="btn" id="resMenu">Main Menu</button><button class="btn primary" id="resAgain">Play Again</button></div></div></div>
 
   <div class="controls">
     <button class="btn" id="hintBtn">Hint</button>
@@ -479,6 +487,8 @@ html,body{height:auto;overflow:auto}
     var ids=selected.map(function(i){return board[i]?cid(board[i]):null}).filter(function(x){return x!==null});
     OL.set(OL.ref(OL.db,'rooms/'+roomCode+'/sel/'+uid),ids.length?ids:null).catch(function(){});
   }
+  function showResult(k){var t=$('resTxt');t.textContent=k==='win'?'You Won':k==='lose'?'You Lost':'It\u2019s a Tie';t.className=k==='win'?'won':k==='lose'?'lost':'';$('result').hidden=false}
+  function hideResult(){$('result').hidden=true}
   function applyOpp(){
     var els=$('board').children;
     for(var i=0;i<els.length&&i<board.length;i++){
@@ -488,7 +498,7 @@ html,body{height:auto;overflow:auto}
     }
   }
   function enterRoom(code){
-    rref=OL.ref(OL.db,'rooms/'+code);roomCode=code;lastKey='';oppSel=[];claiming=false;oppSeen=false;oppGone=false;
+    rref=OL.ref(OL.db,'rooms/'+code);roomCode=code;lastKey='';oppSel=[];claiming=false;oppSeen=false;oppGone=false;hideResult();
     try{var pr=OL.ref(OL.db,'rooms/'+code+'/presence/'+uid),sr=OL.ref(OL.db,'rooms/'+code+'/sel/'+uid);OL.onDisconnect(pr).remove();OL.onDisconnect(sr).remove();OL.set(pr,true)}catch(e){}
     mode='online';
     $('board').innerHTML='';$('board').style.visibility='hidden';
@@ -508,7 +518,7 @@ html,body{height:auto;overflow:auto}
       }
       var key=st.board.join(',')+'|'+np+'|'+JSON.stringify(sc);
       if(key===lastKey){applyOpp();return}
-      lastKey=key;
+      lastKey=key;hideResult();
       board=st.board.map(dec);deck=new Array(Math.max(0,81-st.next));
       var had=selected.length>0;selected=[];if(had&&!claiming)pushSel();
       sets=sc[uid]||0;locked=wait;$('gameWrap').classList.toggle('waiting',wait);$('board').style.visibility=wait?'hidden':'';if(!wait){if(odc){odc.cancel();odc=null}clearInterval(hb)}
@@ -516,7 +526,7 @@ html,body{height:auto;overflow:auto}
       $('youName').textContent=(nm[uid]||myName||'You')+' (You)';$('youSets').textContent=sc[uid]||0;
       $('oppName').textContent=ok?nm[ok]:'Opponent';$('oppSets').textContent=ok?(sc[ok]||0):0;
       render();
-      if(wait)say('Searching for an opponent… the game starts as soon as someone joins.');else if(!findSet(board)&&st.next>=81){var my=sc[uid]||0,best=0;Object.keys(sc).forEach(function(k){if(k!==uid)best=Math.max(best,sc[k])});say(my>best?'Game over – you won!':my<best?'Game over – you lost.':'Game over – it\u2019s a tie!','good')}
+      if(wait)say('Searching for an opponent… the game starts as soon as someone joins.');else if(!findSet(board)&&st.next>=81){var my=sc[uid]||0,best=0;Object.keys(sc).forEach(function(k){if(k!==uid)best=Math.max(best,sc[k])});say(my>best?'Game over – you won!':my<best?'Game over – you lost.':'Game over – it\u2019s a tie!','good');showResult(my>best?'win':my<best?'lose':'tie')}
       else say('Matched with '+(Object.keys(nm).filter(function(k){return k!==uid}).map(function(k){return nm[k]})[0]||'a player')+'! First to find a set scores it.');
     });
   }
@@ -616,7 +626,7 @@ html,body{height:auto;overflow:auto}
   function toMenu(){
     clearInterval(timer);onlineBusy=false;
     if(mode==='online'){selected=[];pushSel();try{if(OL&&roomCode){OL.set(OL.ref(OL.db,'rooms/'+roomCode+'/left/'+uid),true);OL.remove(OL.ref(OL.db,'rooms/'+roomCode+'/presence/'+uid));OL.remove(OL.ref(OL.db,'rooms/'+roomCode+'/sel/'+uid))}}catch(e){}}
-    leaveQueue();$('board').style.visibility='';if(unsub){unsub();unsub=null}lastKey='';$('gameWrap').classList.remove('online');$('gameWrap').classList.remove('waiting');$('gameWrap').hidden=true;$('menu').hidden=false;$('onlinePanel').hidden=true;$('settings').hidden=true;
+    hideResult();leaveQueue();$('board').style.visibility='';if(unsub){unsub();unsub=null}lastKey='';$('gameWrap').classList.remove('online');$('gameWrap').classList.remove('waiting');$('gameWrap').hidden=true;$('menu').hidden=false;$('onlinePanel').hidden=true;$('settings').hidden=true;
     $('burger').setAttribute('aria-expanded','false');$('menuNote').textContent='';
   }
   document.querySelectorAll('.mbtn[data-mode]').forEach(function(b){b.addEventListener('click',function(){
@@ -632,6 +642,8 @@ html,body{height:auto;overflow:auto}
   
   
   $('backBtn').addEventListener('click',toMenu);
+  $('resMenu').addEventListener('click',toMenu);
+  $('resAgain').addEventListener('click',function(){toMenu();startOnline()});
   $('infBtn').addEventListener('click',function(){infinite=true;startMode('offline');say('Infinite mode: the deck reshuffles when it runs out.')});
   $('findBtn').addEventListener('click',function(){onlineNote('Connecting…');setTimeout(function(){if(!$('menu').hidden&&/Connecting|Searching/.test($('menuNote').textContent))onlineNote('Still can’t reach the database. Check that the rules are published and the database URL matches its region.')},8000);loadFB().then(findMatch).catch(function(e){onlineNote('Could not load the online code: '+((e&&e.message)||'unknown error'))})});
   
