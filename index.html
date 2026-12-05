@@ -188,6 +188,11 @@ html,body{height:auto;overflow:auto}
 #gameWrap.online:not(.waiting) #testWin{display:inline-block}
 #verWarn{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:12;max-width:90vw;text-align:center;padding:8px 14px;border-radius:10px;background:#7a5b00;color:#fff;font-size:.85rem;font-weight:600}
 #verWarn[hidden]{display:none}
+#shop{justify-content:flex-start;padding-top:clamp(80px,28vh,260px);padding-top:clamp(80px,28dvh,260px)}
+.shopcard{width:190px;height:300px;border-radius:20px;background:var(--panel);border:2px solid var(--line);box-shadow:0 14px 30px -14px rgba(0,0,0,.5);display:flex;flex-direction:column;align-items:center;padding:18px 0 0;overflow:hidden}
+.sshapes{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;align-items:center}
+.sshapes svg{width:58px;height:58px}
+.sprice{width:100%;padding:12px 0;border-top:1px solid var(--line);font-family:"Roboto Condensed","Arial Narrow",Arial,sans-serif;font-weight:700;font-size:1.5rem;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -216,12 +221,25 @@ html,body{height:auto;overflow:auto}
   </div>
   <p id="unameNote" role="status"></p>
 </div>
+<div id="shop" class="menu" hidden>
+  <button id="shopBack" class="burger back" aria-label="Back to menu"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+  <h1 class="logo">Triadz</h1>
+  <div class="shopcard" aria-label="Suits card set, $4.99">
+    <div class="sshapes">
+      <svg viewBox="0 0 50 50" style="fill:var(--c2)"><path d="M25 45C8 31 3 21 3 14 3 8 8 3 14 3c5 0 9 3 11 7 2-4 6-7 11-7 6 0 11 5 11 11 0 7-5 17-22 31z"/></svg>
+      <svg viewBox="0 0 50 50" style="fill:var(--c0)"><path d="M25 2 45 25 25 48 5 25z"/></svg>
+      <svg viewBox="0 0 50 50" style="fill:var(--c1)"><circle cx="25" cy="14" r="11"/><circle cx="13" cy="31" r="11"/><circle cx="37" cy="31" r="11"/><path d="M25 28 18 48h14z"/></svg>
+    </div>
+    <div class="sprice">$4.99</div>
+  </div>
+</div>
 <div id="menu" class="menu" hidden>
   <h1 class="logo">Triadz</h1>
   
   <div class="menu-btns">
     <button class="mbtn" data-mode="online">Online</button>
     <button class="mbtn" data-mode="offline">Offline</button>
+    <button class="mbtn" id="shopBtn">Shop</button>
     
   </div>
   <div id="onlinePanel" class="onl" hidden>
@@ -242,7 +260,7 @@ html,body{height:auto;overflow:auto}
 <details class="howto"><summary>How to play</summary>
   <p>Every card has four features: <b>number</b> (1, 2, 3), <b>shape</b> (moon, sun, star), <b>color</b> (blue, white, red) and <b>fill</b> (full, lines, unfilled). A set is three cards where, for each feature, all three cards are the <i>same</i> or all three are <i>different</i>.</p>
   <p>Select three cards. A valid set is removed and replaced from the deck (+3 points). An invalid pick costs 1 point. If you can’t find a set, use Hint (−1) or add three more cards. The game ends when the deck is empty and no sets remain.</p></details>
-  <p style="margin:14px 0 0;font-size:.7rem;color:var(--muted);text-align:center">Build 10</p>
+  <p style="margin:14px 0 0;font-size:.7rem;color:var(--muted);text-align:center">Build 11</p>
 </aside>
 <div class="wrap" id="gameWrap" hidden>
   <button id="backBtn" class="burger back" aria-label="Back to menu"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
@@ -490,7 +508,7 @@ html,body{height:auto;overflow:auto}
       var app=m[0].initializeApp(FB_CONFIG);OL=Object.assign({},m[1]);OL.db=OL.getDatabase(app);return OL;
     });
   }
-  var BUILD=10,roomCode=null,oppSel=[],lastKey='',claiming=false,oppSeen=false,oppGone=false;
+  var BUILD=11,roomCode=null,oppSel=[],lastKey='',claiming=false,oppSeen=false,oppGone=false;
   function pushSel(){
     if(mode!=='online'||!OL||!roomCode)return;
     var ids=selected.map(function(i){return board[i]?cid(board[i]):null}).filter(function(x){return x!==null});
@@ -653,6 +671,8 @@ html,body{height:auto;overflow:auto}
   
   
   $('backBtn').addEventListener('click',toMenu);
+  $('shopBtn').addEventListener('click',function(){$('menu').hidden=true;$('shop').hidden=false});
+  $('shopBack').addEventListener('click',function(){$('shop').hidden=true;$('menu').hidden=false});
   $('testWin').addEventListener('click',function(){if(OL&&roomCode)OL.set(OL.ref(OL.db,'rooms/'+roomCode+'/forced'),uid)});
   $('resMenu').addEventListener('click',toMenu);
   $('resAgain').addEventListener('click',function(){toMenu();startOnline()});
@@ -743,7 +763,7 @@ html,body{height:auto;overflow:auto}
     loadAuth().then(function(){
       AU.onAuthStateChanged(AU.auth,function(u){
         resolved=true;
-        $('burger').hidden=true;
+        $('burger').hidden=true;$('shop').hidden=true;
         try{localStorage.setItem('triad-in',u?'1':'0')}catch(e){}
         if(u){
           $('auth').classList.add('booting');
