@@ -96,6 +96,8 @@ h1{width:100%;text-align:center;font-size:clamp(1.9rem,5vw,2.7rem);letter-spacin
 .stats{justify-content:center}
 .f1 .ray{fill:none}
 .f0 .ul,.sshapes .ul{display:none}
+.sol{display:none}
+.f0 .sol,.sshapes .sol{display:inline}
 .k1{filter:none}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .k1{filter:none}}
 :root[data-theme="dark"] .k1{filter:none}
@@ -238,7 +240,7 @@ html,body{height:auto;overflow:auto}
       <svg viewBox="1 1 48 48" style="fill:var(--c0);stroke:var(--c0);stroke-linejoin:round"><path d="M20.9 6.1 A21 21 0 1 0 43.5 31.5 A17 17 0 0 1 20.9 6.1 Z" style="stroke-width:1.2" transform="translate(3 -1.5)"/></svg>
       <svg viewBox="1 1 48 48" style="fill:var(--c1);stroke:var(--c1);stroke-linejoin:round"><circle cx="25" cy="25" r="12" style="stroke-width:1.2"/><path d="M25 2 L30 8.5 L20 8.5 Z" style="stroke-width:1.2" transform="rotate(0 25 25)"/><path d="M25 2 L30 8.5 L20 8.5 Z" style="stroke-width:1.2" transform="rotate(45 25 25)"/><path d="M25 2 L30 8.5 L20 8.5 Z" style="stroke-width:1.2" transform="rotate(90 25 25)"/><path d="M25 2 L30 8.5 L20 8.5 Z" style="stroke-width:1.2" transform="rotate(135 25 25)"/><path d="M25 2 L30 8.5 L20 8.5 Z" style="stroke-width:1.2" transform="rotate(180 25 25)"/><path d="M25 2 L30 8.5 L20 8.5 Z" style="stroke-width:1.2" transform="rotate(225 25 25)"/><path d="M25 2 L30 8.5 L20 8.5 Z" style="stroke-width:1.2" transform="rotate(270 25 25)"/><path d="M25 2 L30 8.5 L20 8.5 Z" style="stroke-width:1.2" transform="rotate(315 25 25)"/></svg>
       <svg viewBox="1 1 48 48" style="fill:var(--c2);stroke:var(--c2);stroke-linejoin:round"><path d="M25 3 C27 15 35 23 47 25 C35 27 27 35 25 47 C23 35 15 27 3 25 C15 23 23 15 25 3 Z" style="stroke-width:1.2"/></svg>
-      <svg viewBox="1 1 48 48" style="fill:var(--cj);stroke:var(--cj);stroke-linejoin:round"><g transform="rotate(-22 25 25)"><path d="M3 25A22 6.5 0 0 1 47 25L43 25A18 4.2 0 0 0 7 25Z" style="stroke-width:1.2"/></g><circle cx="25" cy="25" r="15.5" style="fill:var(--panel);stroke:none"/><circle cx="25" cy="25" r="15.5" style="stroke-width:1.2"/><g transform="rotate(-22 25 25)"><path class="ul" d="M3 25A22 6.5 0 0 0 47 25L43 25A18 4.2 0 0 1 7 25Z" style="fill:var(--panel);stroke:none"/><path d="M3 25A22 6.5 0 0 0 47 25L43 25A18 4.2 0 0 1 7 25Z" style="stroke-width:1.2"/></g></svg>
+      <svg viewBox="1 1 48 48" style="fill:var(--cj);stroke:var(--cj);stroke-linejoin:round"><ellipse class="sol" cx="25" cy="25" rx="22" ry="6.5" transform="rotate(-22 25 25)" style="stroke-width:1.2"/><g transform="rotate(-22 25 25)"><path d="M3 25A22 6.5 0 0 1 47 25L43 25A18 4.2 0 0 0 7 25Z" style="stroke-width:1.2"/></g><circle cx="25" cy="25" r="15.5" style="fill:var(--panel);stroke:none"/><circle cx="25" cy="25" r="15.5" style="stroke-width:1.2"/><g transform="rotate(-22 25 25)"><path class="ul" d="M3 25A22 6.5 0 0 0 47 25L43 25A18 4.2 0 0 1 7 25Z" style="fill:var(--panel);stroke:none"/><path d="M3 25A22 6.5 0 0 0 47 25L43 25A18 4.2 0 0 1 7 25Z" style="stroke-width:1.2"/></g></svg>
     </div>
     <div class="sprice" id="defLabel">Equipped</div>
   </div>
@@ -280,7 +282,7 @@ html,body{height:auto;overflow:auto}
 <details class="howto"><summary>How to play</summary>
   <p>Every card has four features: <b>number</b> (1, 2, 3), <b>shape</b> (moon, sun, star), <b>color</b> (blue, white, red) and <b>fill</b> (full, lines, unfilled). A set is three cards where, for each feature, all three cards are the <i>same</i> or all three are <i>different</i>.</p>
   <p>Select three cards. A valid set is removed and replaced from the deck (+3 points). An invalid pick costs 1 point. If you can’t find a set, use Hint (−1) or add three more cards. The game ends when the deck is empty and no sets remain.</p></details>
-  <p style="margin:14px 0 0;font-size:.7rem;color:var(--muted);text-align:center">Build 19</p>
+  <p style="margin:14px 0 0;font-size:.7rem;color:var(--muted);text-align:center">Build 20</p>
 </aside>
 <div class="wrap" id="gameWrap" hidden>
   <button id="backBtn" class="burger back" aria-label="Back to menu"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
@@ -332,7 +334,7 @@ html,body{height:auto;overflow:auto}
     '<path d="M25 2 45 25 25 48 5 25z" style="stroke-width:1.2"/>',
     '<path d="M25 2.5C31 2.5 35.5 7 35.5 12.8 35.5 15.5 34.5 17.8 32.8 19.6 33.8 19.2 35.2 19 36.5 19 42.5 19 47.5 23.7 47.5 29.6 47.5 35.5 42.7 40.2 36.5 40.2 33.3 40.2 30.5 39 28.7 37 28.9 41.5 30.2 45 33 47.5L17 47.5C19.8 45 21.1 41.5 21.3 37 19.5 39 16.7 40.2 13.5 40.2 7.3 40.2 2.5 35.5 2.5 29.6 2.5 23.7 7.5 19 13.5 19 14.8 19 16.2 19.2 17.2 19.6 15.5 17.8 14.5 15.5 14.5 12.8 14.5 7 19 2.5 25 2.5Z" style="stroke-width:1.2"/>'
   ];
-  var JUPITER='<g transform="rotate(-22 25 25)"><path d="M3 25A22 6.5 0 0 1 47 25L43 25A18 4.2 0 0 0 7 25Z" style="stroke-width:1.2"/></g><circle cx="25" cy="25" r="15.5" style="fill:var(--panel);stroke:none"/><circle cx="25" cy="25" r="15.5" style="stroke-width:1.2"/><g transform="rotate(-22 25 25)"><path class="ul" d="M3 25A22 6.5 0 0 0 47 25L43 25A18 4.2 0 0 1 7 25Z" style="fill:var(--panel);stroke:none"/><path d="M3 25A22 6.5 0 0 0 47 25L43 25A18 4.2 0 0 1 7 25Z" style="stroke-width:1.2"/></g>';
+  var JUPITER='<ellipse class="sol" cx="25" cy="25" rx="22" ry="6.5" transform="rotate(-22 25 25)" style="stroke-width:1.2"/><g transform="rotate(-22 25 25)"><path d="M3 25A22 6.5 0 0 1 47 25L43 25A18 4.2 0 0 0 7 25Z" style="stroke-width:1.2"/></g><circle cx="25" cy="25" r="15.5" style="fill:var(--panel);stroke:none"/><circle cx="25" cy="25" r="15.5" style="stroke-width:1.2"/><g transform="rotate(-22 25 25)"><path class="ul" d="M3 25A22 6.5 0 0 0 47 25L43 25A18 4.2 0 0 1 7 25Z" style="fill:var(--panel);stroke:none"/><path d="M3 25A22 6.5 0 0 0 47 25L43 25A18 4.2 0 0 1 7 25Z" style="stroke-width:1.2"/></g>';
   var SPADE='<path d="M25 2C10 16 3 24 3 31 3 37 8 42 14 42 18 42 22 40 24 37 23 42 22 45 19 48L31 48C28 45 27 42 26 37 28 40 32 42 36 42 42 42 47 37 47 31 47 24 40 16 25 2Z" style="stroke-width:1.2"/>';
   var suitsOn=false,suitState=(function(){try{return localStorage.getItem('triad-suits')||''}catch(e){return ''}})();
   function suitsEquipped(){return suitState==='on'}
@@ -541,7 +543,7 @@ html,body{height:auto;overflow:auto}
       var app=m[0].initializeApp(FB_CONFIG);OL=Object.assign({},m[1]);OL.db=OL.getDatabase(app);return OL;
     });
   }
-  var BUILD=19,roomCode=null,oppSel=[],lastKey='',claiming=false,oppSeen=false,oppGone=false;
+  var BUILD=20,roomCode=null,oppSel=[],lastKey='',claiming=false,oppSeen=false,oppGone=false;
   function pushSel(){
     if(mode!=='online'||!OL||!roomCode)return;
     var ids=selected.map(function(i){return board[i]?cid(board[i]):null}).filter(function(x){return x!==null});
