@@ -187,7 +187,7 @@ html,body{height:auto;overflow:auto}
   <h1 class="logo">Triadz</h1>
   
   <div class="menu-btns">
-    <button class="mbtn locked" data-mode="online">Online 🔒</button>
+    <button class="mbtn" data-mode="online">Online</button>
     <button class="mbtn" data-mode="offline">Offline</button>
     
   </div>
@@ -429,7 +429,17 @@ html,body{height:auto;overflow:auto}
       odc=OL.onDisconnect(wref);odc.remove();
       hb=setInterval(function(){OL.runTransaction(wref,function(cur){if(cur&&cur.uid===uid){cur.ts=Date.now()}return cur})},10000);
       enterRoom(code);
-    }).catch(function(e){onlineNote('Could not connect: '+((e&&(e.code||e.message))||'unknown error'))});
+    }).catch(function(e){onlineBusy=false;onlineNote('Could not connect: '+((e&&(e.code||e.message))||'unknown error'))});
+  }
+  var onlineBusy=false;
+  function startOnline(){
+    if(onlineBusy)return;
+    if(!myName){onlineNote('Choose a username first.');return}
+    onlineBusy=true;
+    $('nameIn').value=myName;
+    onlineNote('Connecting…');
+    var to=setTimeout(function(){if(!$('menu').hidden){onlineBusy=false;onlineNote('Still can’t reach the database. Check that the rules are published and the database URL matches its region.')}},8000);
+    loadFB().then(function(){clearTimeout(to);findMatch()}).catch(function(e){clearTimeout(to);onlineBusy=false;onlineNote('Could not load the online code: '+((e&&e.message)||'unknown error'))});
   }
   function onlineNote(t){$('menuNote').textContent=t}
   function loadFB(){
@@ -547,13 +557,13 @@ html,body{height:auto;overflow:auto}
     setTimeout(fit,150);
   }
   function toMenu(){
-    clearInterval(timer);
+    clearInterval(timer);onlineBusy=false;
     leaveQueue();$('board').style.visibility='';if(unsub){unsub();unsub=null}$('gameWrap').classList.remove('online');$('gameWrap').hidden=true;$('menu').hidden=false;$('onlinePanel').hidden=true;$('settings').hidden=true;
     $('burger').setAttribute('aria-expanded','false');$('menuNote').textContent='';
   }
   document.querySelectorAll('.mbtn[data-mode]').forEach(function(b){b.addEventListener('click',function(){
     var m=b.dataset.mode;
-    if(m==='online'){onlineNote('Online is locked for now.');return}
+    if(m==='online'){startOnline();return}
     infinite=false;startMode('offline');
   })});
   $('burger').addEventListener('click',function(){var s=$('settings');s.hidden=!s.hidden;this.setAttribute('aria-expanded',String(!s.hidden))});
