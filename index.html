@@ -658,10 +658,10 @@ html,body{height:auto;overflow:auto}
       if(v&&v.username){
         myName=v.username;$('profName').textContent=myName;$('nameIn').value=myName;
         $('nameStep').hidden=true;$('auth').hidden=true;
-        clearInterval(timer);$('gameWrap').hidden=true;$('menu').hidden=false;
-      }else{$('profName').textContent='';$('auth').hidden=true;$('nameStep').hidden=false}
+        clearInterval(timer);$('gameWrap').hidden=true;$('menu').hidden=false;$('burger').hidden=false;
+      }else{$('profName').textContent='';$('auth').hidden=true;$('nameStep').hidden=false;$('burger').hidden=false}
     }).catch(function(e){
-      $('auth').hidden=true;$('nameStep').hidden=false;
+      $('auth').hidden=true;$('nameStep').hidden=false;$('burger').hidden=false;
       unameNote('Could not load your profile ('+((e&&(e.code||e.message))||'unknown')+'). Check the database rules.');
     });
   }
@@ -693,7 +693,7 @@ html,body{height:auto;overflow:auto}
     loadAuth().then(function(){
       AU.onAuthStateChanged(AU.auth,function(u){
         resolved=true;
-        $('burger').hidden=!u;
+        $('burger').hidden=true;
         try{localStorage.setItem('triad-in',u?'1':'0')}catch(e){}
         if(u){
           $('auth').classList.add('booting');
