@@ -151,6 +151,7 @@ html,body{height:auto;overflow:auto}
 .card.opp{border-color:#ff4d4d;box-shadow:0 0 0 3px #ff4d4d}
 .card.both{border-color:transparent;box-shadow:none}
 .card.both::after{content:'';position:absolute;inset:-3px;border-radius:inherit;padding:3px;background:linear-gradient(90deg,#ff4d4d 50%,var(--sel) 50%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+#auth.booting .tag,#auth.booting .onl,#auth.booting #authNote{visibility:hidden}
 .mbtn.locked{opacity:.55;border-style:dashed}
 .linkbtn{background:none;border:0;color:var(--accent);font:inherit;cursor:pointer;text-decoration:underline;padding:4px}
 #authNote{min-height:1.4em;margin:0;color:var(--muted);max-width:320px}
@@ -172,7 +173,7 @@ html,body{height:auto;overflow:auto}
 </svg>
 
 <button id="burger" class="burger" hidden aria-label="Settings" aria-expanded="false"><span></span><span></span><span></span></button>
-<div id="auth" class="menu">
+<div id="auth" class="menu booting">
   <h1 class="logo">Triadz</h1>
   <p class="tag" id="authTitle">Sign in to play</p>
   <div class="onl">
@@ -655,11 +656,11 @@ html,body{height:auto;overflow:auto}
       var v=s.val();
       if(v&&v.username){
         myName=v.username;$('profName').textContent=myName;$('nameIn').value=myName;
-        $('nameStep').hidden=true;
+        $('nameStep').hidden=true;$('auth').hidden=true;
         clearInterval(timer);$('gameWrap').hidden=true;$('menu').hidden=false;
-      }else{$('profName').textContent='';$('nameStep').hidden=false}
+      }else{$('profName').textContent='';$('auth').hidden=true;$('nameStep').hidden=false}
     }).catch(function(e){
-      $('nameStep').hidden=false;
+      $('auth').hidden=true;$('nameStep').hidden=false;
       unameNote('Could not load your profile ('+((e&&(e.code||e.message))||'unknown')+'). Check the database rules.');
     });
   }
@@ -683,19 +684,23 @@ html,body{height:auto;overflow:auto}
     }).catch(function(e){unameNote('Could not save ('+((e&&(e.code||e.message))||'unknown')+').')});
   }
   function initAuth(){
-    if(!FB_CONFIG){authNote('Accounts aren’t set up yet.');return}
+    if(!FB_CONFIG){authNote('Accounts aren’t set up yet.');$('auth').classList.remove('booting');return}
+    var resolved=false;
+    setTimeout(function(){if(!resolved)$('auth').classList.remove('booting')},4000);
     loadAuth().then(function(){
       AU.onAuthStateChanged(AU.auth,function(u){
+        resolved=true;
         $('burger').hidden=!u;
         if(u){
-          $('auth').hidden=true;
+          $('auth').classList.add('booting');
           checkProfile(u);
         }else{
           clearInterval(timer);myName=null;
+          $('auth').classList.remove('booting');
           $('auth').hidden=false;$('menu').hidden=true;$('nameStep').hidden=true;$('gameWrap').hidden=true;$('settings').hidden=true;
         }
       });
-    }).catch(function(){});
+    }).catch(function(){$('auth').classList.remove('booting')});
   }
   $('googleBtn').addEventListener('click',googleAuth);
   $('unameBtn').addEventListener('click',claimName);
