@@ -201,6 +201,12 @@ html,body{height:auto;overflow:auto}
 .sprice{width:100%;padding:9px 0;border-top:1px solid var(--line);font-family:"Roboto Condensed","Arial Narrow",Arial,sans-serif;font-weight:700;font-size:clamp(.8rem,3.5vw,1.2rem);color:var(--ink)}
 .shopcard:hover,.shopcard:focus-visible{transform:translateY(-6px) scale(1.04);border-color:var(--accent);box-shadow:0 22px 38px -14px rgba(0,0,0,.6),0 0 0 3px color-mix(in srgb,var(--accent) 35%,transparent)}
 .shopcard.on{border-color:var(--good)}
+.bundle{width:min(86vw,440px);border-radius:18px;background:var(--panel);border:2px solid var(--accent);box-shadow:0 14px 30px -14px rgba(0,0,0,.5);display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 12px;cursor:pointer;text-align:center;transition:transform .2s,box-shadow .2s,border-color .2s}
+.bundle:hover,.bundle:focus-visible{transform:translateY(-4px) scale(1.02);box-shadow:0 22px 38px -14px rgba(0,0,0,.6),0 0 0 3px color-mix(in srgb,var(--accent) 35%,transparent);outline:0}
+.bundle .bt{font-size:clamp(.8rem,3.4vw,1rem);letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--cj)}
+.bundle .bd{font-size:clamp(.72rem,3vw,.88rem);color:var(--muted)}
+.bundle .bp{font-family:"Roboto Condensed","Arial Narrow",Arial,sans-serif;font-weight:700;font-size:clamp(1rem,4.5vw,1.4rem);color:var(--ink);margin-top:2px}
+.bundle.on{border-color:var(--good)}.bundle.on .bp{color:var(--good)}
 .shopcard.on .sprice{color:var(--good)}
 </style>
 </head>
@@ -329,15 +335,17 @@ var NEWSETS={"storm":{"l":"Weather","n":["fire","cloud","thunder"],"j":"snowflak
   }
   function ls(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
   function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
-  var ownedSets={},equippedSet='classic',setName='classic';SETORDER.forEach(function(k){if(k!=='classic')ownedSets[k]=false});
+  var bundle=false,ownedSets={},equippedSet='classic',setName='classic';SETORDER.forEach(function(k){if(k!=='classic')ownedSets[k]=false});
   (function(){
     var o=ls('triad-owned').split(','),e=ls('triad-set'),old=ls('triad-suits');
     if(old==='owned'||old==='on')ownedSets.suits=true;
     if(old==='on'&&!e)e='suits';
     o.forEach(function(x){if(x in ownedSets)ownedSets[x]=true});
+    if(ls('triad-bundle')==='1')bundle=true;
+    if(bundle)for(var k in ownedSets)ownedSets[k]=true;
     equippedSet=SETNAMES.indexOf(e)>=0&&(e==='classic'||ownedSets[e])?e:'classic';
   })();
-  function saveSets(){lsSet('triad-set',equippedSet);lsSet('triad-owned',Object.keys(ownedSets).filter(function(k){return ownedSets[k]}).join(','))}
+  function saveSets(){lsSet('triad-bundle',bundle?'1':'0');lsSet('triad-set',equippedSet);lsSet('triad-owned',Object.keys(ownedSets).filter(function(k){return ownedSets[k]}).join(','))}
   var NAMES={n:['one','two','three'],s:['moon','sun','star'],c:['blue','white','red'],f:['full','lines','unfilled']};
 
   var deck,board,selected,sets,score,startT,timer,locked,hintShown;
@@ -710,6 +718,11 @@ var NEWSETS={"storm":{"l":"Weather","n":["fire","cloud","thunder"],"j":"snowflak
   var shopCards={};
   function buildShop(){
     var row=$('shopRow');row.innerHTML='';
+    var b=document.createElement('div');b.className='bundle';b.id='bundleCard';b.setAttribute('role','button');b.tabIndex=0;
+    b.innerHTML='<div class="bt">All Access</div><div class="bd">Every card set, including all future ones</div><div class="bp" id="bundlePrice"></div>';
+    b.addEventListener('click',buyBundle);
+    b.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();buyBundle()}});
+    row.appendChild(b);
     SETORDER.forEach(function(n){
       var q=NEWSETS[n],pc=q?q.pc:(n==='suits'?[2,0,1]:[0,1,2]),label=q?q.l:(n==='suits'?'Suits':'Classic'),d=SETD(n);
       var h='<div class="sname">'+label+'</div><div class="sshapes">';
@@ -721,7 +734,8 @@ var NEWSETS={"storm":{"l":"Weather","n":["fire","cloud","thunder"],"j":"snowflak
       row.appendChild(c);shopCards[n]=c;
     });
   }
-  function paintShop(){SETORDER.forEach(function(n){var c=shopCards[n],on=equippedSet===n;c.classList.toggle('on',on);c.querySelector('.sprice').textContent=on?'Equipped':(n==='classic'||ownedSets[n])?'Unequipped':'$4.99'})}
+  function paintShop(){SETORDER.forEach(function(n){var c=shopCards[n],on=equippedSet===n;c.classList.toggle('on',on);c.querySelector('.sprice').textContent=on?'Equipped':(n==='classic'||ownedSets[n])?'Unequipped':'$2.99'});var bc=$('bundleCard');if(bc){bc.classList.toggle('on',bundle);$('bundlePrice').textContent=bundle?'Owned':'$7.99'}}
+  function buyBundle(){if(bundle)return;bundle=true;for(var k in ownedSets)ownedSets[k]=true;saveSets();paintShop()}
   function clickSet(n){
     if(n!=='classic'&&!ownedSets[n])ownedSets[n]=true;
     else if(equippedSet===n){if(n!=='classic')equippedSet='classic'}
