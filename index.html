@@ -201,6 +201,7 @@ html,body{height:auto;overflow:auto}
 .sprice{width:100%;padding:9px 0;border-top:1px solid var(--line);font-family:"Roboto Condensed","Arial Narrow",Arial,sans-serif;font-weight:700;font-size:clamp(.8rem,3.5vw,1.2rem);color:var(--ink)}
 .shopcard:hover,.shopcard:focus-visible{transform:translateY(-6px) scale(1.04);border-color:var(--accent);box-shadow:0 22px 38px -14px rgba(0,0,0,.6),0 0 0 3px color-mix(in srgb,var(--accent) 35%,transparent)}
 .shopcard.on{border-color:var(--good)}
+.shopthanks{margin:14px 0 0;color:var(--good);font-weight:700;text-align:center}
 .shopcard.on .sprice{color:var(--good)}
 </style>
 </head>
@@ -722,14 +723,29 @@ var NEWSETS={"storm":{"l":"Weather","n":["fire","cloud","thunder"],"j":"snowflak
     });
   }
   function paintShop(){SETORDER.forEach(function(n){var c=shopCards[n],on=equippedSet===n;c.classList.toggle('on',on);c.querySelector('.sprice').textContent=on?'Equipped':(n==='classic'||ownedSets[n])?'Unequipped':'$2.99'})}
+  /* Stripe Payment Links: paste one link per set between the quotes (see the setup steps). Empty = free test mode. */
+  var STRIPE_LINKS={suits:'',storm:''};
+  /* In each Stripe link set "After payment" to https://triadz.xyz/?paid=SETNAME&k=RETURNKEY, then put the same RETURNKEY here. */
+  var RETURN_KEY='';
+  (function(){
+    try{
+      var q=new URLSearchParams(location.search),n=q.get('paid');
+      if(n&&RETURN_KEY&&q.get('k')===RETURN_KEY&&(n in ownedSets)){
+        ownedSets[n]=true;equippedSet=n;saveSets();
+        history.replaceState(null,'',location.pathname);
+        window.__paidNote=NEWSETS[n]?NEWSETS[n].l:'Suits';
+      }
+    }catch(e){}
+  })();
   function clickSet(n){
-    if(n!=='classic'&&!ownedSets[n])ownedSets[n]=true;
+    if(n!=='classic'&&!ownedSets[n]){if(STRIPE_LINKS[n]){location.href=STRIPE_LINKS[n];return}ownedSets[n]=true}
     else if(equippedSet===n){if(n!=='classic')equippedSet='classic'}
     else equippedSet=n;
     saveSets();paintShop();
   }
   buildShop();
   paintShop();
+  if(window.__paidNote){var pn=document.createElement('p');pn.className='shopthanks';pn.textContent='Thank you! '+window.__paidNote+' is unlocked and equipped.';$('shop').insertBefore(pn,$('shopRow'));setTimeout(function(){if(!$('menu').hidden)$('shopBtn').click()},700)}
   $('shopBtn').addEventListener('click',function(){$('menu').hidden=true;$('shop').hidden=false});
   $('shopBack').addEventListener('click',function(){$('shop').hidden=true;$('menu').hidden=false});
   $('testWin').addEventListener('click',function(){if(OL&&roomCode)OL.set(OL.ref(OL.db,'rooms/'+roomCode+'/forced'),uid)});
